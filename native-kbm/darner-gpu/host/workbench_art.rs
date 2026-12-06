@@ -70,8 +70,8 @@ pub(super) fn paint(rows: &[Row], (width, height): (u32, u32), scale: u32, pitch
         let Ok(dib) = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0) else {
             let _ = DeleteDC(dc); return None;
         };
-        let create = |px: i32, weight: i32| CreateFontW(-px * scale, 0, 0, 0, weight, 0, 0, 0, GB2312_CHARSET,
-            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, 0, w!("Microsoft YaHei"));
+        let create = |px: i32, weight: i32| CreateFontW(-px * scale, 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, 0, w!("Segoe UI"));
         let regular = create(21_i32, 400);
         let bold = create(21_i32, 650);
         let small = create(16_i32, 400);

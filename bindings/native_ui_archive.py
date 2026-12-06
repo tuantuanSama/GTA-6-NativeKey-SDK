@@ -115,8 +115,8 @@ def purchase_scope(raw,scoped=False):
         assert {'shop_controller_menu.ShowBackButton','shop_controller_menu.BackButtonText','~INPUT_40~'} <= {
             n.text() for n in footer.walk() if isinstance(n.text(),str)}
     return {"resource":hex(SHOP),"path":"MV_ShopMenu/SCRN_ShopsIndex/backButton","native":evidence,
-            "data_bindings":paths,"applies_to":"使用同一 SHOPS 购物面板的武器、一般商品、服饰等页面；柜台世界交互另有动作。",
-            "requested_physical":"Ctrl","status":"购物面板对游戏返回消息的原有事件、启用条件与文字来源已保留；同一显示条件驱动独立 Ctrl 图标。柜台交互另行处理。" if scoped else "original"}
+            "data_bindings":paths,"applies_to":"Weapon, general merchandise, clothing, and other screens that share the SHOPS panel. In-world counter interactions use separate actions.",
+            "requested_physical":"Ctrl","status":"The shop panel keeps the original event, enable conditions, and text source for the game back message. The same visibility condition drives a separate Ctrl icon. Counter interactions are handled separately." if scoped else "original"}
 
 def map_keys(raw):
     assert b'platform_xbsx.map_scripted_movie.Main\0' in raw
@@ -366,7 +366,7 @@ def frontend_routes(mm):
             'phone_home':{'resource':'0x11f54000','screen':'SCRN_HomeScreen','prompts':phone},
             'phone_contacts':{'resource':'0x11f1f000','screen':'SCRN_App_Contacts_All','prompts':app},
             'pause_home':{'resource':'0x11f00000','screen':'SCRN_PauseMenu/PAN_Menu_Open','prompts':pause_rows,'accept_rows':len(options),'keycap':'~INPUT_43~ (Enter)'},
-            'scope':'原生屏幕、动作消息、启用条件与回调的结构回读。实际物理输入依赖运行器当前界面的键盘设备，实机另验。'}
+            'scope':'Structural readback of native screens, action messages, enable conditions, and callbacks. Physical input depends on the keyboard device active in the runner UI and still needs in-game verification.'}
 
 def archive_ui_pages(mm):
     # Only aligned zlib streams are candidates. Advance over whole resources.
@@ -492,20 +492,20 @@ def build(source,dest,reportfile,reference=BASE):
             summary={"baseline":str(reference),"baseline_sha256":BASE_SHA,"source":str(source),
                 "source_sha256":sha_file(source),"output":str(dest),"output_sha256":sha_file(tmp),
                 "settings":{"resource":hex(SETTINGS),"actions":settings_rows,
-                           "event":"rage__fwuiInputMessageItemNavigatePage","bindings":page_bindings,"verified":"结构、物理动作与资源回读，实机另验"},
+                           "event":"rage__fwuiInputMessageItemNavigatePage","bindings":page_bindings,"verified":"Structure, physical actions, and resources read back offline. In-game verification remains pending."},
                 "map_keycaps":{"resource":hex(MAP_HINTS),"recenter":"Shift (94)","waypoint":"Space (81)","previous_waypoint":"F (80)","marker":"X (83)","sha256":sha(map_code)},
                 "vehicle_audio":{"prefab":hex(AUDIO_PREFAB),"movie":hex(QUICK_SELECT),"scope":"SUB_Audio/PAN_TrayScrollBarContainer",
                     "previous":{"action":"INPUT_HUD_QUICK_SELECT_AUDIO_SELECTION_PREV","key":"Q","symbol":36},
                     "next":{"action":"INPUT_HUD_QUICK_SELECT_AUDIO_SELECTION_NEXT","key":"E","symbol":41},
                     "vehicle_tab_property":"WeaponWheelRoot._isCurrentTabVehicle"},
                 "frontend_event_routes":routes,
-                "wheel_slot_keycaps":{"previous":"滚轮下（22）","next":"滚轮上（21）",
+                "wheel_slot_keycaps":{"previous":"Wheel Down (22)","next":"Wheel Up (21)",
                     "verified_native_ui_pairs":{hex(k):v for k,v in WHEEL_SLOTS.items()},
-                    "secondary":"PAN_RightQuickUseSlot/ICON_RightIcon，C（44）；4 处原生模板与实例。",
-                    "quick_use":"G 和空格的物理码已读回；物品页丢弃和使用的实际显示未验证。音源页 RRIGHT、RDOWN 提示另有用途。"},
+                    "secondary":"PAN_RightQuickUseSlot/ICON_RightIcon uses C (44) at four native template and instance sites.",
+                    "quick_use":"Readback confirms the physical codes for G and Space. The inventory drop and use prompts still need in-game verification. The RRIGHT and RDOWN prompts serve different purposes on the audio source page."},
                 "atlas_shape_readback":shapes,
                 "purchase":shop,"archive_coverage":{"rbf_resources_with_hints":len(observed),
-                    "readback":"完整扫描此 RPF 中可解压且可解析的 RBF，按具名动作、固定图标、动态路径和热键消息分类。脚本实时提示、语言包和外部 RPF 不在这项计数内。",
+                    "readback":"Scanned every decompressible, parseable RBF in this RPF and classified named actions, fixed icons, dynamic paths, and hotkey messages. Counts exclude live script prompts, language packs, and external RPFs.",
                     "resources":observed}}
             os.replace(tmp,dest)
             reportfile.write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
@@ -516,6 +516,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",type=Path,default=BASE)
     parser.add_argument("--output",type=Path,required=True)
-    parser.add_argument("--report",type=Path,default=HERE/"原生界面回读.json")
+    parser.add_argument("--report",type=Path,default=HERE/"native_ui_readback.json")
     options=parser.parse_args()
     build(options.source,options.output,options.report)

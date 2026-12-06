@@ -9,20 +9,24 @@ import shutil
 
 import blake3
 
+from workbench_categories import english_category
+
 
 RUNTIME = 'context-hotkey-arrow-hud-sdr'
 TEST_RUNTIME = 'context-hotkey-reviewed-sdr'
-BASELINE_LIST = '互动改键与鼠标修订校验清单.csv'
-TEST_ENTRY = 'GTA VI 启动器（原生补绑测试）.exe'
+BASELINE_LIST = f'{RUNTIME}-checksums.csv'
+# Read-only fallback for the previously published package.
+LEGACY_BASELINE_LIST = '\u4e92\u52a8\u6539\u952e\u4e0e\u9f20\u6807\u4fee\u8ba2\u6821\u9a8c\u6e05\u5355.csv'
+TEST_ENTRY = 'GTA VI Launcher (Reviewed Native Bindings).exe'
 LABELS = {
-    '085e9ac1': ('活动确认：接受', 'Space'),
-    '18d32fbe': ('船只离开码头', 'X'),
-    '1fea780a': ('打开目标车门', 'U'),
-    '20a15217': ('在梯子上向下速滑', 'C'),
-    '28ca46bf': ('后备箱：清空并存放物品', 'P'),
-    '5e38baeb': ('船只停靠码头', 'X'),
-    '9046260a': ('切换当前车道辅助档位', '←'),
-    'c231bb0f': ('关闭后备箱', 'B'),
+    '085e9ac1': ('Activity Confirmation: Accept', 'Space'),
+    '18d32fbe': ('Undock Boat', 'X'),
+    '1fea780a': ('Open Target Vehicle Door', 'U'),
+    '20a15217': ('Slide Down Ladder', 'C'),
+    '28ca46bf': ('Trunk: Empty and Store Items', 'P'),
+    '5e38baeb': ('Dock Boat', 'X'),
+    '9046260a': ('Cycle Lane Assist Mode', '←'),
+    'c231bb0f': ('Close Trunk', 'B'),
 }
 
 
@@ -49,7 +53,10 @@ def stage(target, candidate, output):
     def index_rows(path):
         return set(path.read_text(encoding='ascii').splitlines())
 
-    with (target / BASELINE_LIST).open(encoding='utf-8-sig', newline='') as handle:
+    baseline_manifest = target / BASELINE_LIST
+    if not baseline_manifest.exists():
+        baseline_manifest = target / LEGACY_BASELINE_LIST
+    with baseline_manifest.open(encoding='utf-8-sig', newline='') as handle:
         records = list(csv.DictReader(handle))
     if len(records) != 26 or len({row['File'] for row in records}) != len(records):
         raise ValueError('Unexpected installed checksum inventory')
@@ -99,6 +106,8 @@ def stage(target, candidate, output):
     rows = [line.split('\t', 3) for line in catalog.read_text(encoding='utf-8').splitlines()]
     seen = set()
     for row in rows:
+        if len(row) == 4:
+            row[2] = english_category(row[2])
         if row[0] in LABELS:
             if row[0] in seen or len(row) != 4:
                 raise ValueError('Duplicate or malformed catalog action')
@@ -118,7 +127,11 @@ def stage(target, candidate, output):
                 raise ValueError(f'Expected exactly one runtime selector: {name}')
             text = text.replace(RUNTIME, TEST_RUNTIME)
         if name == 'Panel.xaml':
-            text = text.replace('Title="VIctory · GTA VI 启动器"', 'Title="VIctory · GTA VI 原生补绑测试"', 1)
+            for old_title in ('GTA VI Launcher', 'GTA VI \u542f\u52a8\u5668'):
+                attribute = f'Title="VIctory · {old_title}"'
+                if attribute in text:
+                    text = text.replace(attribute, 'Title="GTA VI Launcher (Reviewed Native Bindings)"', 1)
+                    break
         (launcher / name).write_text(text, encoding='utf-8')
     (output / 'shared.json').write_text(json.dumps(shared, ensure_ascii=False), encoding='utf-8')
     print(f'Staged native archive BLAKE3: {keys[0]}')

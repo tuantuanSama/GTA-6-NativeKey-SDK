@@ -1,4 +1,4 @@
-//! Chinese text rasterisation for the native keyboard/mouse workbench.
+//! Text rasterisation for the native keyboard/mouse workbench.
 
 use windows::Win32::{Foundation::{COLORREF, RECT}, Graphics::Gdi::*};
 use windows::core::{PCWSTR, w};
@@ -32,13 +32,13 @@ fn paint_text(lines: &[String], (width, height): (u32, u32), rim: u32, scale: u3
             let _ = DeleteDC(dc);
             return None;
         };
-        let font = CreateFontW(-(font_px as i32), 0, 0, 0, if smooth { 600 } else { 400 }, 0, 0, 0, GB2312_CHARSET,
-            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, if smooth { ANTIALIASED_QUALITY } else { NONANTIALIASED_QUALITY }, 0, w!("Microsoft YaHei"));
+        let font = CreateFontW(-(font_px as i32), 0, 0, 0, if smooth { 600 } else { 400 }, 0, 0, 0, DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, if smooth { ANTIALIASED_QUALITY } else { NONANTIALIASED_QUALITY }, 0, w!("Segoe UI"));
         let result = (|| {
             if bits.is_null() || font.is_invalid() || SelectObject(dc, dib.into()).is_invalid()
                 || SelectObject(dc, font.into()).is_invalid() { return None; }
             let mut indices = [0u16; 3];
-            if GetGlyphIndicesW(dc, w!("设置键"), 3, indices.as_mut_ptr(), GGI_MARK_NONEXISTING_GLYPHS) != 3
+            if GetGlyphIndicesW(dc, w!("Key"), 3, indices.as_mut_ptr(), GGI_MARK_NONEXISTING_GLYPHS) != 3
                 || indices.contains(&0xffff) { return None; }
             let _ = SetBkMode(dc, TRANSPARENT);
             let _ = SetTextColor(dc, COLORREF(0x00ff_ffff));

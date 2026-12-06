@@ -22,7 +22,7 @@
           "0x3005"
         ]
       ],
-      "evidence": "Enum 118; existing option 0xed2fca03 and saved native paths 0x36a3c20/0x36a3c50/0x40fbb1f identify switching Underarm/Overarm. Original name is unresolved. Preserve stock gesture, subscriptions and layout restrictions. Sources: native_action_script_findings_zh.json /0xcfd5fc77; build-cache/native-default-action-meanings-20261203.json /54."
+      "evidence": "Enum 118; existing option 0xed2fca03 and saved native paths 0x36a3c20/0x36a3c50/0x40fbb1f identify switching Underarm/Overarm. Original name is unresolved. Preserve stock gesture, subscriptions and layout restrictions. Sources: native_action_script_findings.json /0xcfd5fc77; build-cache/native-default-action-meanings-20261203.json /54."
     },
     {
       "action": "INPUTHC_0x73ae2036",
@@ -37,7 +37,7 @@
           "0x3003"
         ]
       ],
-      "evidence": "Enum 835; option 0x3580482b and saved request/query/exclude-current/commit paths 0x369fad0/0x35281fd/0x3528456/0x3528598/0x35285cd identify reselecting an eligible aircraft weapon target. Original name and screen-left selection are not established. Preserve stock gesture, subscriptions and layout restrictions. Sources: native_action_script_findings_zh.json /0x73ae2036; build-cache/native-default-action-meanings-20261203.json /397."
+      "evidence": "Enum 835; option 0x3580482b and saved request/query/exclude-current/commit paths 0x369fad0/0x35281fd/0x3528456/0x3528598/0x35285cd identify reselecting an eligible aircraft weapon target. Original name and screen-left selection are not established. Preserve stock gesture, subscriptions and layout restrictions. Sources: native_action_script_findings.json /0x73ae2036; build-cache/native-default-action-meanings-20261203.json /397."
     }
   ],
   "action_group_packing": {

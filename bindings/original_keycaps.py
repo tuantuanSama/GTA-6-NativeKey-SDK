@@ -249,10 +249,10 @@ def save_preview(arts, preview):
     draw = ImageDraw.Draw(img)
     pale = (234, 244, 247)
     muted = (159, 182, 193)
-    draw.text((40, 27), "原创键鼠键帽", fill=pale, font=font(34))
-    draw.text((40, 76), "原生矢量图标   ·   键盘和鼠标", fill=muted, font=font(17))
+    draw.text((40, 27), "Original Keyboard and Mouse Keycaps", fill=pale, font=font(34))
+    draw.text((40, 76), "Native vector icons   ·   Keyboard and mouse", fill=muted, font=font(17))
     draw.line((40, 116, 1040, 116), fill=(64, 86, 94), width=1)
-    draw.text((40, 138), "键盘", fill=pale, font=font(21))
+    draw.text((40, 138), "Keyboard", fill=pale, font=font(21))
     rows = [
         list('1234567890'), list('QWERTYUIOP'), list('ASDFGHJKL'), list('ZXCVBNM'),
         ['ESC','TAB','CTRL','SHIFT','ENTER','SPACE','BACK','~'],
@@ -265,15 +265,15 @@ def save_preview(arts, preview):
             img.paste(part, (x,y), part)
             x += part.width + 14
     draw.line((726, 145, 726, 532), fill=(64,86,94), width=1)
-    draw.text((762, 138), "鼠标", fill=pale, font=font(21))
-    names = ['左键','右键','中键','滚轮上','滚轮下','侧键 1','侧键 2','移动']
+    draw.text((762, 138), "Mouse", fill=pale, font=font(21))
+    names = ['Left', 'Right', 'Middle', 'Wheel Up', 'Wheel Down', 'Side 1', 'Side 2', 'Move']
     for index, (key, name) in enumerate(zip(MOUSE_PARTS, names)):
         x, y = 768+(index%2)*139, 182+(index//2)*88
         part = raster(arts[f'mouse_{key}'], 43)
         img.paste(part, (x,y), part)
         draw.text((x+max(48, part.width+8), y+11), name, fill=pale, font=font(15))
     draw.line((40, 570, 1040, 570), fill=(64,86,94), width=1)
-    draw.text((40, 591), "游戏内小尺寸预览", fill=muted, font=font(17))
+    draw.text((40, 591), "In-game size preview", fill=muted, font=font(17))
     for i, background in enumerate(((4, 13, 17), (106, 121, 127))):
         x, y = 266+i*389, 592
         draw.rectangle((x, y, x+364, y+55), fill=background)
@@ -287,8 +287,8 @@ def save_preview(arts, preview):
 
 def save_artwork(directory, slots):
     arts = glyphs()
-    archive = directory / '原创键鼠键帽.zip'
-    preview = directory / '原创键鼠键帽预览.png'
+    archive = directory / 'original_keyboard_mouse_keycaps.zip'
+    preview = directory / 'original_keyboard_mouse_keycaps_preview.png'
     with zipfile.ZipFile(archive, mode='w', compression=zipfile.ZIP_DEFLATED) as output:
         import io
         punctuation = {'~':'tilde', '`':'grave', '-':'minus', '+':'plus', '.':'dot', ',':'comma',

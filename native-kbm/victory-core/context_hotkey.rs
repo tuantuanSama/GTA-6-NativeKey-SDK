@@ -147,7 +147,12 @@ impl Activity {
     }
 }
 pub fn note_workout_prompt(label: &str, hash: u32) {
-    let named = matches!(label, "卧推" | "Bench Press" | "肩部推举" | "Shoulder Press" | "力量训练" | "Strength Workout");
+    // Match localized game data as well as English prompt text.
+    let named = matches!(label,
+        "Bench Press" | "\u{5367}\u{63a8}"
+        | "Shoulder Press" | "\u{80a9}\u{90e8}\u{63a8}\u{4e3e}"
+        | "Strength Workout" | "\u{529b}\u{91cf}\u{8bad}\u{7ec3}"
+    );
     if !named && !matches!(hash, 0x2b314a1e | 0x26e9cd17 | 0xe9094ba0) { return; }
     let mut activity = ACTIVITY.lock().unwrap_or_else(|e| e.into_inner());
     let now = clock();

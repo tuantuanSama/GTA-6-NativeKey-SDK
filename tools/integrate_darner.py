@@ -137,10 +137,12 @@ def plan(workspace: Path, addon: Path = ADDON_ROOT) -> list[tuple[Path, str]]:
         if digest(content) != item["sha256"]:
             raise ValueError(f"Source module checksum differs: {item['source']}")
         if path.exists():
-            if digest(read_text(path)) != item["sha256"]:
+            installed_digest = digest(read_text(path))
+            if installed_digest == item["sha256"]:
+                continue
+            if installed_digest != item.get("previous_sha256"):
                 raise ValueError(f"Existing module differs: {item['target']}")
-        else:
-            changes.append((path, content))
+        changes.append((path, content))
     return changes
 
 

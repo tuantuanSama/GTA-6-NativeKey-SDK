@@ -8,6 +8,8 @@ from pathlib import Path
 
 import blake3
 
+from workbench_categories import english_category
+
 
 def digest(path, algorithm):
     with path.open('rb') as file:
@@ -33,8 +35,23 @@ def rows_by_key(path):
     return rows
 
 
+def catalog_rows(path):
+    rows = rows_by_key(path)
+    for key, value in rows.items():
+        fields = value.split('\t', 2)
+        if len(fields) == 3:
+            fields[1] = english_category(fields[1])
+            rows[key] = '\t'.join(fields)
+    return rows
+
+
 def package_paths(package):
-    manifest, = package.glob('*校验清单.csv')
+    # Recognize English output names and the suffix used by published packages.
+    legacy_suffix = '\u6821\u9a8c\u6e05\u5355.csv'
+    manifests = [path for path in package.glob('*.csv') if path.is_file()
+                 and path.name.endswith(('-checksums.csv', legacy_suffix))]
+    require(len(manifests) == 1, f'Expected exactly one checksum manifest: {package}')
+    manifest = manifests[0]
     with manifest.open(encoding='utf-8-sig', newline='') as handle:
         reader = csv.DictReader(handle)
         require(reader.fieldnames == ['File', 'Bytes', 'SHA256'], f'Unexpected manifest columns: {manifest}')
@@ -101,7 +118,7 @@ def verify(package, target, previous=None, report=None):
         require(not old_index.keys() & additions.keys() and new_index == old_index | additions,
                 'Unexpected native index delta')
         catalog = 'plugins/context-actions.tsv'
-        before, after = (rows_by_key(place / catalog) for place in (old_runtime, runtime))
+        before, after = (catalog_rows(place / catalog) for place in (old_runtime, runtime))
         expected = {row['action_hash'][2:] for row in facts['actions']}
         require(before.keys() == after.keys() and {key for key in before if before[key] != after[key]} == expected,
                 'Unexpected workbench catalog delta')

@@ -12,28 +12,30 @@ from xml.etree import ElementTree
 
 import blake3
 
+from workbench_categories import english_category
+
 
 PREVIOUS = 'context-hotkey-reviewed-sdr'
 RUNTIME = 'context-hotkey-reviewed-live-sdr'
-LAUNCH = 'GTA VI 启动器（后备箱热改测试）.exe'
-LIST = '后备箱热改测试校验清单.csv'
-GUIDE = '后备箱热改测试说明.txt'
+# Keep these suffix and title aliases for published input packages.
+LEGACY_CHECKSUM_SUFFIX = '\u6821\u9a8c\u6e05\u5355.csv'
+LEGACY_LIVE_TITLE = '\u540e\u5907\u7bb1\u70ed\u6539\u6d4b\u8bd5'
 ARCHIVE_SHA256 = '6c7557657bab51edacdda435c47ed442e7399d8d42ea29b6f1ba43af486659ab'
 MINIGAME_CAPS = {
     '1bc42a84': 'B', '378d778f': 'X', '5737d14a': 'C', '72e56985': 'Space',
     '83a3cd53': 'T', 'b3781bbe': 'Y', 'bc588e2d': 'R',
 }
 MINIGAME_RUNTIME = 'context-hotkey-reviewed-minigames-sdr'
-MINIGAME_LIST = '小游戏补绑测试校验清单.csv'
+LEGACY_MINIGAME_TITLE = '\u5c0f\u6e38\u620f\u8865\u7ed1\u6d4b\u8bd5'
 MINIGAME_ARCHIVE = 'be1ee654f85a27d73e310d0a73e1e1fe7f6d7fb36a8e188f4f0af8b9334eed90'
 RADIO_CAPS = {'b727b129': '←', 'e4fba92e': '←'}
-RADIO_LABELS = {'b727b129': '徒步电台 · 单击切台或恢复', 'e4fba92e': '徒步电台 · 双击开关'}
+RADIO_LABELS = {'b727b129': 'On-Foot Radio · Tap to Cycle or Resume', 'e4fba92e': 'On-Foot Radio · Double-Tap to Toggle'}
 RADIO_RUNTIME = 'context-hotkey-reviewed-radio-sdr'
-RADIO_LIST = '徒步电台补绑测试校验清单.csv'
+LEGACY_RADIO_TITLE = '\u5f92\u6b65\u7535\u53f0\u8865\u7ed1\u6d4b\u8bd5'
 RADIO_ARCHIVE = '368e29aaa89e7ddf7e4539efbccf3b81fa0c46319e3c491ba9f7558d1c5a9ffb'
 VEHICLE_CAPS = {'7d7cf35a': 'V', 'c7083798': 'V', 'eb2ac491': 'C'}
 VEHICLE_RUNTIME = 'context-hotkey-reviewed-vehicles-sdr'
-VEHICLE_LIST = '车辆互动补绑测试校验清单.csv'
+LEGACY_VEHICLE_TITLE = '\u8f66\u8f86\u4e92\u52a8\u8865\u7ed1\u6d4b\u8bd5'
 VEHICLE_ARCHIVE = '189e26aef107f2a80bec56cbd711ffbd41c201dd2cadf5d879087c341212294d'
 SHOP_CAPS = {'90fa19ab': 'H', 'f45318fb': 'V'}
 
@@ -68,6 +70,8 @@ def update_catalog(path, caps, labels):
     rows = [line.split('\t', 3) for line in path.read_text(encoding='utf-8').splitlines()]
     seen = set()
     for row in rows:
+        if len(row) == 4:
+            row[2] = english_category(row[2])
         if row[0] not in caps:
             continue
         if len(row) != 4 or row[0] in seen or not row[3].startswith('Pad '):
@@ -86,7 +90,7 @@ def parse_profile(path):
         'runtime', 'previous-runtime', 'title', 'baseline-title', 'baseline-archive'))
     if (node.tag != 'reviewed-package' or runtime == previous or any(len(name) > 80 or not re.fullmatch(
             r'context-hotkey-reviewed-[a-z0-9]+(?:-[a-z0-9]+)*-sdr', name) for name in (runtime, previous))
-            or not all(re.fullmatch(r'[\w .（）·-]{1,48}', name) for name in (title, baseline_title))
+            or not all(re.fullmatch(r'[\w .\uff08\uff09·-]{1,48}', name) for name in (title, baseline_title))
             or not re.fullmatch('[0-9a-f]{64}', archive)):
         raise ValueError('Invalid reviewed package profile')
     caps, labels = {}, {}
@@ -102,31 +106,30 @@ def parse_profile(path):
             labels[action] = label
     if not caps:
         raise ValueError('No reviewed package actions')
-    return previous, runtime, title, f'{baseline_title}校验清单.csv', caps, labels, archive
+    return previous, runtime, title, baseline_title, caps, labels, archive
 
 
 def assemble(base, target, resources, runner, launcher, guide, output, *, minigames, radio, vehicles, shop, profile):
     added = minigames or radio or vehicles or shop or profile is not None
     if added:
         if profile is not None:
-            previous, runtime, title, baseline_list, catalog_caps, catalog_labels, baseline_archive = parse_profile(profile)
+            previous, runtime, title, legacy_baseline_title, catalog_caps, catalog_labels, baseline_archive = parse_profile(profile)
         elif shop:
             previous, runtime = VEHICLE_RUNTIME, 'context-hotkey-reviewed-shop-sdr'
-            title, baseline_list = '商店补绑测试', VEHICLE_LIST
+            title, legacy_baseline_title = 'Shop Bindings Test', LEGACY_VEHICLE_TITLE
             catalog_caps, catalog_labels, baseline_archive = SHOP_CAPS, {}, VEHICLE_ARCHIVE
         elif vehicles:
             previous, runtime = RADIO_RUNTIME, VEHICLE_RUNTIME
-            title, baseline_list = '车辆互动补绑测试', RADIO_LIST
+            title, legacy_baseline_title = 'Vehicle Interaction Bindings Test', LEGACY_RADIO_TITLE
             catalog_caps, catalog_labels, baseline_archive = VEHICLE_CAPS, {}, RADIO_ARCHIVE
         elif radio:
             previous, runtime = MINIGAME_RUNTIME, RADIO_RUNTIME
-            title, baseline_list = '徒步电台补绑测试', MINIGAME_LIST
+            title, legacy_baseline_title = 'On-Foot Radio Bindings Test', LEGACY_MINIGAME_TITLE
             catalog_caps, catalog_labels, baseline_archive = RADIO_CAPS, RADIO_LABELS, MINIGAME_ARCHIVE
         else:
             previous, runtime = RUNTIME, MINIGAME_RUNTIME
-            title, baseline_list = '小游戏补绑测试', LIST
+            title, legacy_baseline_title = 'Minigame Bindings Test', LEGACY_LIVE_TITLE
             catalog_caps, catalog_labels, baseline_archive = MINIGAME_CAPS, {}, ARCHIVE_SHA256
-        launch, guide_name, checksum = f'GTA VI 启动器（{title}）.exe', f'{title}说明.txt', f'{title}校验清单.csv'
         archive_base = resources / 'native-state-prompts-v6-reviewed'
         report = json.loads(archive_base.with_suffix('.json').read_text(encoding='utf-8'))
         actions = report['actions']
@@ -138,15 +141,25 @@ def assemble(base, target, resources, runner, launcher, guide, output, *, miniga
         additions = {f"{row['action']}\t-\t{int(row['key'], 0):x}\t-" for row in actions}
         expected_archive = report['archive_sha256']
     else:
+        catalog_caps, catalog_labels = {}, {}
         previous, runtime = PREVIOUS, RUNTIME
-        launch, guide_name, checksum = LAUNCH, GUIDE, LIST
+        title = 'Trunk Hotkey Test'
         archive_base = resources / 'native-reviewed-hotkeys'
-        baseline_list = '原生补绑测试校验清单.csv'
+        legacy_baseline_title = '\u539f\u751f\u8865\u7ed1\u6d4b\u8bd5'
         expected_archive = ARCHIVE_SHA256
+    # Old XML profiles can have localized titles. The runtime ID provides an ASCII fallback.
+    if not title.isascii():
+        title = runtime.removeprefix('context-hotkey-reviewed-').removesuffix('-sdr').replace('-', ' ').title()
+    launch = f'GTA VI Launcher ({title}).exe'
+    guide_name = f'{title} Guide.txt'
+    checksum = f'{runtime}-checksums.csv'
     archive, index = archive_base.with_suffix('.rpf'), archive_base.with_suffix('.tsv')
     if digest(archive) != expected_archive:
         raise ValueError('Unexpected reviewed archive')
-    with (base / baseline_list).open(encoding='utf-8-sig', newline='') as handle:
+    baseline_manifest = base / f'{previous}-checksums.csv'
+    if not baseline_manifest.exists():
+        baseline_manifest = base / f'{legacy_baseline_title}{LEGACY_CHECKSUM_SUFFIX}'
+    with baseline_manifest.open(encoding='utf-8-sig', newline='') as handle:
         old = list(csv.DictReader(handle))
     if len(old) != 26 or len({row['File'] for row in old}) != 26:
         raise ValueError('Unexpected baseline inventory')
@@ -197,8 +210,9 @@ def assemble(base, target, resources, runner, launcher, guide, output, *, miniga
     copy(archive, ui / f'data-native-{archive_id}.rpf')
     copy(index, ui / f'key-bindings-{index_id}.tsv')
     (ui / 'native-kbm.blake3').write_text(f'{archive_id}\n{atlas_id}\n{index_id}\n', encoding='ascii', newline='\n')
-    if added:
-        update_catalog(output / new_root / 'plugins/context-actions.tsv', catalog_caps, catalog_labels)
+    catalog = output / new_root / 'plugins/context-actions.tsv'
+    if added or catalog.is_file():
+        update_catalog(catalog, catalog_caps, catalog_labels)
     copy(launcher, output / launch)
     copy(guide, output / guide_name)
     local = [{'File': str(path.relative_to(output)), 'Bytes': path.stat().st_size, 'SHA256': digest(path).upper()}
