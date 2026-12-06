@@ -1,12 +1,12 @@
 //! Workbench views, drawn at the swap chain's output resolution.
-use super::{Host, HostList, font::colours, menu::{Buffers, UPLOADS, focused, menu_zh}, workbench_art};
+use super::{Host, HostList, font::colours, menu::{Buffers, UPLOADS, focused, menu_zh as menu_text}, workbench_art};
 use victory_core::{context_hotkey::{self as hot, PANEL_OPEN, PANEL_RIM, PANEL_ROWS, LINE_H, PanelLayout}, context_ui::{self, Entry, Layer, Nav, Page, Seat, Target}, drive_keys, native_keys, reviewed_keys, wheel_keys, script_hud};
 use windows::Win32::Graphics::{Direct3D12::ID3D12Resource, Dxgi::Common::{DXGI_FORMAT, DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_B8G8R8A8_UNORM_SRGB}};
 use std::sync::OnceLock;
 
 const W: u32 = 648;
 const H: u32 = PANEL_ROWS as u32 * LINE_H + 2 * PANEL_RIM;
-const LABELS: [&str; 5] = ["通用互动", "上车", "下车", "场景互动", "检查"];
+const LABELS: [&str; 5] = ["Interact", "Enter Vehicle", "Exit Vehicle", "Context Interaction", "Inspect"];
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Style { Title, Tabs, Tag, Item, Quiet, Caps, Primary, Footer }
@@ -52,40 +52,40 @@ fn shorten(value: &str, count: usize) -> String {
 }
 fn seat_info(seat: Seat) -> (&'static str, &'static str) {
     match seat {
-        Seat::Foot => ("徒步", "徒步 · 探索与移动"),
-        Seat::Driver => ("驾驶", "载具 · 陆路"),
-        Seat::Passenger => ("车内乘客", "载具 · 通用、乘员与操作入口"),
-        Seat::Cycle => ("骑行", "载具 · 陆路"),
-        Seat::Air => ("驾驶 · 航空", "载具 · 航空"),
-        Seat::Parachute => ("降落伞", "特殊状态 · 降落伞、倒地、动物与多人"),
-        Seat::Swim => ("游泳", "徒步 · 游泳"),
-        Seat::Unknown => ("状态未确认", ""),
+        Seat::Foot => ("On Foot", "On Foot / Exploration and Movement"),
+        Seat::Driver => ("Driving", "Vehicle / Road"),
+        Seat::Passenger => ("Passenger", "Vehicle / General and Passenger Controls"),
+        Seat::Cycle => ("Cycling", "Vehicle / Road"),
+        Seat::Air => ("Piloting", "Vehicle / Air"),
+        Seat::Parachute => ("Parachuting", "Special States / Parachuting, Downed, Animals and Multiplayer"),
+        Seat::Swim => ("Swimming", "On Foot / Swimming"),
+        Seat::Unknown => ("Unknown State", ""),
     }
 }
 fn layer_label(layer: Layer) -> Option<&'static str> {
     Some(match layer {
-        Layer::Pause => "暂停菜单", Layer::Map => "地图", Layer::Settings => "游戏设置",
-        Layer::Saves => "存档 / 读档", Layer::Photo => "拍照模式", Layer::Shop => "商店",
-        Layer::Phone => "手机", Layer::Scanner => "手机扫描", Layer::Wheel => "装备轮盘",
-        Layer::Radio => "车载电台轮盘", Layer::Trunk => "后备箱物品菜单", _ => return None,
+        Layer::Pause => "Pause Menu", Layer::Map => "Map", Layer::Settings => "Game Settings",
+        Layer::Saves => "Save / Load", Layer::Photo => "Photo Mode", Layer::Shop => "Shop",
+        Layer::Phone => "Phone", Layer::Scanner => "Phone Scanner", Layer::Wheel => "Equipment Wheel",
+        Layer::Radio => "Vehicle Radio Wheel", Layer::Trunk => "Trunk Inventory", _ => return None,
     })
 }
 
 #[derive(Clone, Copy)]
 struct Guide { id: u8, title: &'static str, keys: &'static [&'static str], notes: &'static str }
-const CONFIRM: Guide = Guide {id: 0, title: "确认 / 选择", keys: &["Enter"], notes: "原生菜单确认键"};
-const TOUCH: Guide = Guide {id: 1, title: "确认 / 选择", keys: &["Space"], notes: "手机和商店走另一套确认绑定"};
-const BACK: Guide = Guide {id: 2, title: "返回", keys: &["Ctrl"], notes: "原生菜单返回键"};
-const PHONE_X: Guide = Guide {id: 3, title: "手机选项", keys: &["X"], notes: "有选项时才生效"};
-const PHONE_R: Guide = Guide {id: 4, title: "手机附加选项", keys: &["R"], notes: "有附加选项时才生效"};
-const MAP: Guide = Guide {id: 5, title: "地图控制", keys: &[], notes: "地图有独立输入，不套用通用确认键"};
-const LIFT: Guide = Guide {id: 6, title: "健身 · 双输入参考", keys: &["J", "K"], notes: "脚本左右输入的配置；具体器材以 HUD 为准"};
-const QUIT: Guide = Guide {id: 7, title: "小游戏 · 退出参考", keys: &[], notes: "退出动作的参考项；器材起身键仍待核对"};
-const PHOTO: Guide = Guide {id: 8, title: "拍照模式控制", keys: &[], notes: "独立菜单，当前无已核对的通用键"};
-const SCAN: Guide = Guide {id: 9, title: "扫描控制", keys: &[], notes: "扫描不使用手机的普通确认键"};
-const WHEEL: Guide = Guide {id: 10, title: "装备轮盘", keys: &["Tab"], notes: "按住展开装备轮盘，松开收起"};
-const RADIO: Guide = Guide {id: 11, title: "车内电台轮盘", keys: &[], notes: "检测到轮盘；未确认本项的键帽"};
-const TRUNK: Guide = Guide {id: 12, title: "后备箱物品操作", keys: &[], notes: "后备箱使用独立物品页"};
+const CONFIRM: Guide = Guide {id: 0, title: "Confirm / Select", keys: &["Enter"], notes: "Native menu confirm key"};
+const TOUCH: Guide = Guide {id: 1, title: "Confirm / Select", keys: &["Space"], notes: "Phone and shop menus use a separate confirm binding"};
+const BACK: Guide = Guide {id: 2, title: "Back", keys: &["Ctrl"], notes: "Native menu back key"};
+const PHONE_X: Guide = Guide {id: 3, title: "Phone Options", keys: &["X"], notes: "Available when options are shown"};
+const PHONE_R: Guide = Guide {id: 4, title: "Additional Phone Options", keys: &["R"], notes: "Available when additional options are shown"};
+const MAP: Guide = Guide {id: 5, title: "Map Controls", keys: &[], notes: "The map has its own confirm binding"};
+const LIFT: Guide = Guide {id: 6, title: "Workout / Two-Key Reference", keys: &["J", "K"], notes: "Check the HUD for equipment-specific controls"};
+const QUIT: Guide = Guide {id: 7, title: "Minigames / Exit Reference", keys: &[], notes: "Exit reference. The key to leave equipment is unverified."};
+const PHOTO: Guide = Guide {id: 8, title: "Photo Mode Controls", keys: &[], notes: "This menu has no verified shared key"};
+const SCAN: Guide = Guide {id: 9, title: "Scanner Controls", keys: &[], notes: "The scanner has its own confirm binding"};
+const WHEEL: Guide = Guide {id: 10, title: "Equipment Wheel", keys: &["Tab"], notes: "Hold to open the equipment wheel. Release to close it."};
+const RADIO: Guide = Guide {id: 11, title: "Vehicle Radio Wheel", keys: &[], notes: "Radio wheel detected. Its keycap is unverified."};
+const TRUNK: Guide = Guide {id: 12, title: "Trunk Item Actions", keys: &[], notes: "The trunk has its own inventory page"};
 const GUIDES: [Guide; 13] = [CONFIRM, TOUCH, BACK, PHONE_X, PHONE_R, MAP, LIFT, QUIT, PHOTO, SCAN, WHEEL, RADIO, TRUNK];
 fn menu_guides(layer: Layer) -> &'static [Guide] {
     match layer {
@@ -98,7 +98,7 @@ fn menu_guides(layer: Layer) -> &'static [Guide] {
 impl Guide {
     fn row(self) -> Row {
         Row::new(self.title, Style::Item, Target::Detail(Entry::Guide(self.id)))
-            .caps(self.keys.iter().map(|&s| s.to_owned()).collect()).right("说明")
+            .caps(self.keys.iter().map(|&s| s.to_owned()).collect()).right("Guide")
     }
 }
 
@@ -143,9 +143,9 @@ struct View {
 impl View {
     fn live_label(&self, slot: u8) -> &str {
         if slot == 3 && let Some(p) = self.seen.iter().flatten().find(|p| p.action_hash() == 0xf2bb78bb
-            || (p.action_hash() == 0 && matches!(p.label(), "关闭" | "Close")))
+            || (p.action_hash() == 0 && matches!(p.label(), "Close" | "\u{5173}\u{95ed}")))
             && !p.label().is_empty() { return p.label(); }
-        LABELS.get(slot as usize).copied().unwrap_or("未识别动作")
+        LABELS.get(slot as usize).copied().unwrap_or("Unknown Action")
     }
     fn keycap(&self, slot: u8) -> Vec<String> {
         let vk = self.keys.get(slot as usize).copied().unwrap_or(0);
@@ -156,87 +156,87 @@ impl View {
         let active = self.seat == Seat::Driver;
         let edit = context_ui::drive_capture() == Some(slot);
         let key = drive_keys::cap(self.road[index]);
-        out.push(Row::new("载具 · 陆路", Style::Tag, Target::None).right(if active { "驾驶中" } else { "动作详情" }));
+        out.push(Row::new("Vehicle / Road", Style::Tag, Target::None).right(if active { "Driving" } else { "Action Details" }));
         out.push(Row::new(title.unwrap_or(drive_keys::NAMES[index]), Style::Item, Target::None));
-        out.push(Row::new("独立驾驶绑定，不改徒步控制", Style::Quiet, Target::None));
-        out.push(Row::new("当前键帽", Style::Caps, Target::None).caps(vec![key]));
+        out.push(Row::new("Separate driving binding. On-foot controls are unaffected.", Style::Quiet, Target::None));
+        out.push(Row::new("Current Key", Style::Caps, Target::None).caps(vec![key]));
         if active {
-            out.push(Row::new(if edit { "正在等待新键" } else { "改键" }, Style::Primary, Target::DriveEdit(slot)).right("Enter"));
-        } else { out.push(Row::new("进入驾驶位后可改这个动作", Style::Quiet, Target::None)); }
+            out.push(Row::new(if edit { "Waiting for a new key" } else { "Remap" }, Style::Primary, Target::DriveEdit(slot)).right("Enter"));
+        } else { out.push(Row::new("Sit in the driver's seat to remap this action", Style::Quiet, Target::None)); }
         let hint = match (edit, context_ui::drive_result(), self.pending) {
-            (true, 2, _) => "此键不可用，试试 E G J K L N U",
-            (true, 3, _) => "与另一个绑定冲突",
-            (true, _, _) => "按新键：原默认键 或 E G J K L N U",
-            (false, 1, true) => "松开按键后应用",
-            (false, 1, false) => "新键已生效",
-            _ => "点击「改键」才会捕获新键",
+            (true, 2, _) => "Key unavailable. Try E G J K L N U",
+            (true, 3, _) => "Conflicts with another binding",
+            (true, _, _) => "Press the default key or E G J K L N U",
+            (false, 1, true) => "Release the key to apply it",
+            (false, 1, false) => "New key applied",
+            _ => "Select Remap to capture a new key",
         };
         out.push(Row::new(hint, Style::Quiet, Target::None));
-        out.push(Row::new("返回列表", Style::Item, Target::Back).right("← / Backspace"));
+        out.push(Row::new("Back to List", Style::Item, Target::Back).right("← / Backspace"));
     }
     fn detail_reviewed(&self, out: &mut Vec<Row>, slot: u8, key: u8, item: Option<&hot::ActionInfo>) {
         let active = self.reviewed_offers[usize::from(slot)];
         let edit = active && context_ui::reviewed_capture() == Some(slot);
-        let fallback = ["关闭后备箱", "后备箱存放"][usize::from(slot)];
-        out.push(Row::new("载具 · 后备箱", Style::Tag, Target::None).right(if active { "当前可改" } else { "默认方案" }));
+        let fallback = ["Close Trunk", "Store in Trunk"][usize::from(slot)];
+        out.push(Row::new("Vehicle / Trunk", Style::Tag, Target::None).right(if active { "Remapping Available" } else { "Default Layout" }));
         out.push(Row::new(item.map_or(fallback, |i| i.name.as_str()), Style::Item, Target::None));
         out.push(Row::new("", Style::Quiet, Target::None));
-        out.push(Row::new("当前键帽", Style::Caps, Target::None).caps(vec![drive_keys::cap(key)]));
+        out.push(Row::new("Current Key", Style::Caps, Target::None).caps(vec![drive_keys::cap(key)]));
         if active {
-            out.push(Row::new(if edit { "正在等待新键" } else { "改键" }, Style::Primary, Target::ReviewedEdit(slot)));
+            out.push(Row::new(if edit { "Waiting for a new key" } else { "Remap" }, Style::Primary, Target::ReviewedEdit(slot)));
         } else {
-            out.push(Row::new("未检测到对应互动", Style::Quiet, Target::None));
+            out.push(Row::new("Interaction not detected", Style::Quiet, Target::None));
         }
         let hint = match (edit, context_ui::reviewed_result(), self.pending) {
-            (true, 2, _) => "此键不可用",
-            (true, 3, _) => "与另一个绑定冲突",
+            (true, 2, _) => "Key Unavailable",
+            (true, 3, _) => "Conflicts with another binding",
             (true, _, _) if slot == 0 => "B / J / K / L",
             (true, _, _) => "P / J / K / L",
-            (false, 1, true) => "等待释放按键",
-            (false, 1, false) => "新键已生效",
+            (false, 1, true) => "Waiting for key release",
+            (false, 1, false) => "New key applied",
             _ => "",
         };
         out.push(Row::new(hint, Style::Quiet, Target::None));
-        out.push(Row::new("返回列表", Style::Item, Target::Back));
+        out.push(Row::new("Back to List", Style::Item, Target::Back));
     }
     fn wheel_save_hint(&self) -> &'static str {
         use wheel_keys::SaveStatus;
         match (self.wheel_pending, self.wheel_save) {
             (_, SaveStatus::Unchanged) => "",
-            (true, SaveStatus::Saving) => "松开按键后应用 · 正在保存",
-            (true, SaveStatus::Saved) => "已保存，松开按键后应用",
-            (true, SaveStatus::Failed) => "未保存，松开按键后当次生效",
-            (false, SaveStatus::Saving) => "当次已生效，正在保存",
-            (false, SaveStatus::Saved) => "新键已生效并已保存",
-            (false, SaveStatus::Failed) => "当次已生效但未保存",
+            (true, SaveStatus::Saving) => "Release the key to apply it. Saving...",
+            (true, SaveStatus::Saved) => "Saved. Release the key to apply it.",
+            (true, SaveStatus::Failed) => "Release the key to apply it for this session",
+            (false, SaveStatus::Saving) => "Applied for this session. Saving...",
+            (false, SaveStatus::Saved) => "New key applied and saved",
+            (false, SaveStatus::Failed) => "Applied for this session only",
         }
     }
     fn detail_wheel(&self, out: &mut Vec<Row>, slot: u8, key: u8) {
         let active = self.layer == Layer::Wheel && self.wheel_offers[usize::from(slot)];
         let edit = active && context_ui::wheel_capture() == Some(slot);
         let hash = wheel_keys::ACTIONS[usize::from(slot)];
-        let fallback = ["切换消音器", "切换详细数据"][usize::from(slot)];
-        out.push(Row::new("装备轮盘", Style::Tag, Target::None).right(if active { "当前可改" } else { "动作详情" }));
+        let fallback = ["Toggle Suppressor", "Toggle Detailed Stats"][usize::from(slot)];
+        out.push(Row::new("Equipment Wheel", Style::Tag, Target::None).right(if active { "Remapping Available" } else { "Action Details" }));
         out.push(Row::new(hot::action_info(hash).map_or(fallback, |i| i.name.as_str()), Style::Item, Target::None));
-        out.push(Row::new("按场景独立绑定", Style::Quiet, Target::None));
-        out.push(Row::new("当前键帽", Style::Caps, Target::None).caps(vec![drive_keys::cap(key)]));
+        out.push(Row::new("Context-Specific Binding", Style::Quiet, Target::None));
+        out.push(Row::new("Current Key", Style::Caps, Target::None).caps(vec![drive_keys::cap(key)]));
         if active {
-            out.push(Row::new(if edit { "正在等待新键" } else { "改键" }, Style::Primary, Target::WheelEdit(slot)).right("Enter"));
+            out.push(Row::new(if edit { "Waiting for a new key" } else { "Remap" }, Style::Primary, Target::WheelEdit(slot)).right("Enter"));
         } else {
-            out.push(Row::new("轮盘中出现此操作时可改键", Style::Quiet, Target::None));
+            out.push(Row::new("Remap when this action appears in the wheel", Style::Quiet, Target::None));
         }
         let hint = match (edit, context_ui::wheel_result(), self.wheel_pending) {
-            (true, 2, _) => "此键不可用，请使用下方列出的键",
-            (true, 3, _) => "与另一个绑定冲突",
-            (true, _, _) if slot == 0 => "原键 U 或 J / K / L / N",
-            (true, _, _) => "原键 V 或 M / N / T / Z",
+            (true, 2, _) => "Key unavailable. Use one of the keys below.",
+            (true, 3, _) => "Conflicts with another binding",
+            (true, _, _) if slot == 0 => "Default U, or J / K / L / N",
+            (true, _, _) => "Default V, or M / N / T / Z",
             (false, _, _) if self.wheel_save != wheel_keys::SaveStatus::Unchanged => self.wheel_save_hint(),
-            (false, 1, true) => "松开按键后应用",
-            (false, 1, false) => "新键已生效",
-            _ => "点击「改键」才会捕获新键",
+            (false, 1, true) => "Release the key to apply it",
+            (false, 1, false) => "New key applied",
+            _ => "Select Remap to capture a new key",
         };
         out.push(Row::new(hint, Style::Quiet, Target::None));
-        out.push(Row::new("返回列表", Style::Item, Target::Back).right("← / Backspace"));
+        out.push(Row::new("Back to List", Style::Item, Target::Back).right("← / Backspace"));
     }
     fn detail(&self, out: &mut Vec<Row>, entry: Entry) {
         let hash = match entry { Entry::Catalog(h) => h, Entry::Seen(p) => p.action_hash(), Entry::Hud(p) => p.id, _ => 0 };
@@ -246,27 +246,27 @@ impl View {
         }
         if let Entry::Hud(prompt) = entry {
             let info = script_hud::action(prompt.id);
-            let source = match prompt.route { script_hud::Route::Text => "脚本 HUD", script_hud::Route::Meter => "脚本仪表" };
+            let source = match prompt.route { script_hud::Route::Text => "Script HUD", script_hud::Route::Meter => "Script Gauge" };
             out.push(Row::new(info.map_or(source, |i| i.family.as_str()), Style::Tag, Target::None).right(source));
-            out.push(Row::new(shorten(info.map_or("未命名提示", |i| i.name.as_str()), 24), Style::Item, Target::None));
-            out.push(Row::new(format!("动作 {:08x} · 仅代表刚收到的提示", prompt.id), Style::Quiet, Target::None));
+            out.push(Row::new(shorten(info.map_or("Unnamed Prompt", |i| i.name.as_str()), 24), Style::Item, Target::None));
+            out.push(Row::new(format!("Action {:08x} / Most recent prompt", prompt.id), Style::Quiet, Target::None));
             let caps = hud_caps(prompt);
-            out.push(Row::new(if caps.is_empty() { "未核对键帽" } else { "HUD 键帽" }, Style::Caps, Target::None).caps(caps));
-            out.push(Row::new("此提示尚未接入热改", Style::Quiet, Target::None));
-            out.push(Row::new("教程显示不等于已进入对应活动", Style::Quiet, Target::None));
-            out.push(Row::new("返回列表", Style::Item, Target::Back).right("← / Backspace"));
+            out.push(Row::new(if caps.is_empty() { "Unverified Keycap" } else { "HUD Key" }, Style::Caps, Target::None).caps(caps));
+            out.push(Row::new("Remapping is unavailable for this prompt", Style::Quiet, Target::None));
+            out.push(Row::new("A tutorial prompt can appear outside its activity", Style::Quiet, Target::None));
+            out.push(Row::new("Back to List", Style::Item, Target::Back).right("← / Backspace"));
             return;
         }
         if let Entry::Guide(id) = entry {
             let guide = GUIDES[id as usize];
-            out.push(Row::new("状态按键说明", Style::Tag, Target::None).right("只读参考"));
+            out.push(Row::new("Context Control Guide", Style::Tag, Target::None).right("Read-Only Reference"));
             out.push(Row::new(guide.title, Style::Item, Target::None));
             out.push(Row::new(guide.notes, Style::Quiet, Target::None));
-            out.push(Row::new(if guide.keys.is_empty() { "未确认键位" } else { "按键参考" }, Style::Caps, Target::None)
+            out.push(Row::new(if guide.keys.is_empty() { "Unverified Binding" } else { "Key Reference" }, Style::Caps, Target::None)
                 .caps(guide.keys.iter().map(|&s| s.to_owned()).collect()));
-            out.push(Row::new("这项没有接入热改", Style::Quiet, Target::None));
+            out.push(Row::new("Remapping is unavailable for this action", Style::Quiet, Target::None));
             out.push(Row::new("", Style::Quiet, Target::None));
-            out.push(Row::new("返回列表", Style::Item, Target::Back).right("← / Backspace"));
+            out.push(Row::new("Back to List", Style::Item, Target::Back).right("← / Backspace"));
             return;
         }
         if let Entry::Drive(slot) = entry { self.detail_road(out, slot, None); return; }
@@ -281,65 +281,65 @@ impl View {
         }
         let (name, subtitle, caps, slot) = match entry {
             Entry::Drive(_) | Entry::Guide(_) | Entry::Hud(_) => unreachable!(),
-            Entry::Live(slot) => (self.live_label(slot).to_owned(), "原生互动 · 当前绑定".into(), self.keycap(slot), Some(slot)),
+            Entry::Live(slot) => (self.live_label(slot).to_owned(), "Native Interaction / Current Binding".into(), self.keycap(slot), Some(slot)),
             Entry::Seen(prompt) => {
                 let info = hot::action_info(prompt.action_hash());
                 let slot = slot_for(prompt.action_hash());
-                let name = if prompt.label().is_empty() { prompt.description().unwrap_or("未识别动作") } else { prompt.label() };
+                let name = if prompt.label().is_empty() { prompt.description().unwrap_or("Unknown Action") } else { prompt.label() };
                 let caps = slot.map(|i| self.keycap(i)).unwrap_or_else(|| info.map(|i| i.caps.clone()).unwrap_or_default());
-                (name.to_owned(), prompt.category().unwrap_or("游戏提示 · 当前状态").to_owned(), caps, slot)
+                (name.to_owned(), prompt.category().unwrap_or("Game Prompt / Current State").to_owned(), caps, slot)
             }
             Entry::Catalog(action) => {
                 let info = hot::action_info(action);
                 let slot = slot_for(action);
                 let caps = slot.map(|i| self.keycap(i)).unwrap_or_else(|| info.map(|i| i.caps.clone()).unwrap_or_default());
-                (info.map_or("未识别动作", |i| i.name.as_str()).to_owned(), info.map_or("动作表", |i| i.category.as_str()).to_owned(), caps, slot)
+                (info.map_or("Unknown Action", |i| i.name.as_str()).to_owned(), info.map_or("Action Catalog", |i| i.category.as_str()).to_owned(), caps, slot)
             }
         };
         let live = slot.filter(|&i| self.offers & (1 << i) != 0);
         let edit = ((self.state >> 4) & 7).checked_sub(1).map(|i| i as u8);
         let result = (self.state >> 8) & 3;
-        out.push(Row::new(subtitle, Style::Tag, Target::None).right(if live.is_some() { "当前可用" } else { "动作详情" }));
+        out.push(Row::new(subtitle, Style::Tag, Target::None).right(if live.is_some() { "Available Now" } else { "Action Details" }));
         out.push(Row::new(shorten(&name, 26), Style::Item, Target::None));
         let remainder: String = name.chars().skip(26).take(26).collect();
         out.push(Row::new(remainder, Style::Quiet, Target::None));
-        let cap_label = if caps.is_empty() { "当前未确认键位" } else if slot.is_some() { "当前键帽" }
-            else if caps.iter().all(|cap| cap.starts_with("Pad ")) { "手柄参考 · 无已核对键鼠" } else { "默认方案参考" };
+        let cap_label = if caps.is_empty() { "Current binding is unverified" } else if slot.is_some() { "Current Key" }
+            else if caps.iter().all(|cap| cap.starts_with("Pad ")) { "Controller reference. No verified keyboard or mouse binding." } else { "Default Layout Reference" };
         out.push(Row::new(cap_label, Style::Caps, Target::None).caps(caps));
         if let Some(index) = live {
-            out.push(Row::new(if edit == Some(index) { "正在等待新键" } else { "改键" }, Style::Primary, Target::Edit(index)).right("Enter"));
+            out.push(Row::new(if edit == Some(index) { "Waiting for a new key" } else { "Remap" }, Style::Primary, Target::Edit(index)).right("Enter"));
         } else {
-            out.push(Row::new(if slot.is_some() { "此动作当前不可用" } else { "此动作尚未接入热改" }, Style::Quiet, Target::None));
+            out.push(Row::new(if slot.is_some() { "Action currently unavailable" } else { "Remapping is unavailable for this action" }, Style::Quiet, Target::None));
         }
         let hint = match (edit, result, self.pending) {
-            (Some(_), 2, _) => "此键不可用，请换一个",
-            (Some(_), 3, _) => "与另一动作的键位冲突",
-            (Some(4), _, _) => "按新的键盘键：F E G I J K L N U",
-            (Some(_), _, _) => "按新的键盘键：F E G J K L N U",
-            (None, 1, true) => "松开按键后应用",
-            (None, 1, false) => "新键已生效",
-            _ => "点击「改键」才会捕获新键",
+            (Some(_), 2, _) => "Key unavailable. Try another.",
+            (Some(_), 3, _) => "Conflicts with another action's binding",
+            (Some(4), _, _) => "Press a new key: F E G I J K L N U",
+            (Some(_), _, _) => "Press a new key: F E G J K L N U",
+            (None, 1, true) => "Release the key to apply it",
+            (None, 1, false) => "New key applied",
+            _ => "Select Remap to capture a new key",
         };
         out.push(Row::new(hint, Style::Quiet, Target::None));
-        out.push(Row::new("返回列表", Style::Item, Target::Back).right("← / Backspace"));
+        out.push(Row::new("Back to List", Style::Item, Target::Back).right("← / Backspace"));
     }
     fn current_entries(&self) -> Vec<Row> {
         let mut out: Vec<Row> = menu_guides(self.layer).iter().map(|&guide| guide.row()).collect();
         if let Some(keys) = self.wheel {
             for (slot, &key) in keys.iter().enumerate().filter(|(slot, _)| self.wheel_offers[*slot]) {
                 let hash = wheel_keys::ACTIONS[slot];
-                let fallback = ["切换消音器", "切换详细数据"][slot];
+                let fallback = ["Toggle Suppressor", "Toggle Detailed Stats"][slot];
                 let title = hot::action_info(hash).map_or(fallback, |i| i.name.as_str());
                 out.push(Row::new(shorten(title, 18), Style::Item, Target::Detail(Entry::Catalog(hash)))
-                    .caps(vec![drive_keys::cap(key)]).right("详情"));
+                    .caps(vec![drive_keys::cap(key)]).right("Details"));
             }
         }
         if let Some(keys) = self.reviewed {
             for (slot, &key) in keys.iter().enumerate().filter(|(slot, _)| self.reviewed_offers[*slot]) {
                 let hash = reviewed_keys::ACTIONS[slot];
-                let title = hot::action_info(hash).map_or(["关闭后备箱", "后备箱存放"][slot], |i| i.name.as_str());
+                let title = hot::action_info(hash).map_or(["Close Trunk", "Store in Trunk"][slot], |i| i.name.as_str());
                 out.push(Row::new(shorten(title, 18), Style::Item, Target::Detail(Entry::Catalog(hash)))
-                    .caps(vec![drive_keys::cap(key)]).right("详情"));
+                    .caps(vec![drive_keys::cap(key)]).right("Details"));
             }
         }
         if matches!(self.layer, Layer::Play | Layer::Unknown) && self.workout != 0 {
@@ -348,8 +348,8 @@ impl View {
                 // The installed catalog supplies its actual fixed key; older
                 // profiles must not inherit a key from a newer binding file.
                 let caps = hot::action_info(action).map(|info| info.caps.clone()).unwrap_or_default();
-                out.push(Row::new("起身 / 退出（脚本映射）", Style::Item, Target::Detail(Entry::Catalog(action)))
-                    .caps(caps).right("配置参考"));
+                out.push(Row::new("Stand Up / Exit (Script Mapping)", Style::Item, Target::Detail(Entry::Catalog(action)))
+                    .caps(caps).right("Configuration Reference"));
                 out.push(LIFT.row());
             } else {
                 out.extend([LIFT.row(), QUIT.row()]);
@@ -359,12 +359,12 @@ impl View {
         for slot in 0u8..5 {
             if self.offers & (1 << slot) == 0 { continue; }
             out.push(Row::new(shorten(self.live_label(slot), 19), Style::Item, Target::Detail(Entry::Live(slot)))
-                .caps(self.keycap(slot)).right("详情"));
+                .caps(self.keycap(slot)).right("Details"));
         }
         if self.seat == Seat::Driver {
             for (i, &name) in drive_keys::NAMES.iter().enumerate() {
                 out.push(Row::new(name, Style::Item, Target::Detail(Entry::Drive(i as u8)))
-                    .caps(vec![drive_keys::cap(self.road[i])]).right("详情"));
+                    .caps(vec![drive_keys::cap(self.road[i])]).right("Details"));
             }
         }
         for &prompt in self.hud.iter().flatten() {
@@ -373,9 +373,9 @@ impl View {
             let duplicate = prompt.route == script_hud::Route::Text && self.hud.iter().flatten()
                 .any(|p| p.id == prompt.id && p.route == script_hud::Route::Meter);
             if duplicate { continue; }
-            let name = script_hud::action(prompt.id).map_or("未命名仪表提示", |i| i.name.as_str());
+            let name = script_hud::action(prompt.id).map_or("Unnamed Gauge Prompt", |i| i.name.as_str());
             out.push(Row::new(shorten(name, 17), Style::Item, Target::Detail(Entry::Hud(prompt)))
-                .caps(hud_caps(prompt)).right(match prompt.route {script_hud::Route::Text => "脚本 HUD", script_hud::Route::Meter => "脚本仪表"}));
+                .caps(hud_caps(prompt)).right(match prompt.route {script_hud::Route::Text => "Script HUD", script_hud::Route::Meter => "Script Gauge"}));
         }
         for p in self.seen.iter().flatten() {
             if self.wheel.is_some() && wheel_keys::action_slot(p.action_hash())
@@ -384,27 +384,27 @@ impl View {
                 .is_some_and(|i| self.reviewed_offers[usize::from(i)]) { continue; }
             if p.label().is_empty() && self.hud.iter().flatten().any(|a| a.id == p.action_hash()) { continue; }
             if slot_for(p.action_hash()).is_some_and(|i| self.offers & (1 << i) != 0)
-                || (self.offers & 8 != 0 && p.action_hash() == 0 && matches!(p.label(), "关闭" | "Close")) { continue; }
-            let text = if p.label().is_empty() { p.description().unwrap_or("未识别动作") } else { p.label() };
-            out.push(Row::new(shorten(text, 18), Style::Item, Target::Detail(Entry::Seen(*p))).right("详情"));
+                || (self.offers & 8 != 0 && p.action_hash() == 0 && matches!(p.label(), "Close" | "\u{5173}\u{95ed}")) { continue; }
+            let text = if p.label().is_empty() { p.description().unwrap_or("Unknown Action") } else { p.label() };
+            out.push(Row::new(shorten(text, 18), Style::Item, Target::Detail(Entry::Seen(*p))).right("Details"));
         }
         out
     }
     fn rows(&self) -> Vec<Row> {
         let mut rows = vec![
-            Row::new("按键工作台", Style::Title, Target::None).right("原生键鼠"),
-            Row::new("当前状态", Style::Tabs, Target::Live).right("全部状态"),
+            Row::new("Keybinding Workbench", Style::Title, Target::None).right("Native Keyboard and Mouse"),
+            Row::new("Current State", Style::Tabs, Target::Live).right("All States"),
         ];
         if let Some(entry) = self.nav.detail { self.detail(&mut rows, entry); }
         else {
             let (items, count) = match self.nav.page {
                 Page::Live => {
                     let (seat, category) = seat_info(self.seat);
-                    let (seat, category) = if let Some(name) = layer_label(self.layer) { (name, "菜单、HUD、轮盘与回放") }
-                        else if self.workout > 0 { (match self.workout { 3 => "健身 / 器材", 2 => "健身 / 器材提示", _ => "小游戏 · 健身候选" }, "小游戏 · 体育与休闲") }
+                    let (seat, category) = if let Some(name) = layer_label(self.layer) { (name, "Menus, HUD, Wheels and Replay") }
+                        else if self.workout > 0 { (match self.workout { 3 => "Workout / Equipment", 2 => "Workout / Equipment Prompts", _ => "Minigames / Workout Candidates" }, "Minigames / Sports and Leisure") }
                         else { (seat, category) };
                     let shortcut = categories().iter().position(|c| c.name == category).map(|id| Target::Category(id as u16)).unwrap_or_default();
-                    rows.push(Row::new(seat, Style::Tag, shortcut).right(if shortcut != Target::None { "本状态按键表" } else { "实时检测" }));
+                    rows.push(Row::new(seat, Style::Tag, shortcut).right(if shortcut != Target::None { "Bindings for This State" } else { "Live Context" }));
                     let items = self.current_entries();
                     let count = items.len();
                     (items.into_iter().skip(self.nav.offset).take(context_ui::LIST_ROWS).collect(), count)
@@ -412,37 +412,37 @@ impl View {
                 Page::Categories => {
                     let groups = categories();
                     let total = hot::catalog().map_or(0, |c| c.len());
-                    rows.push(Row::new("全部状态 · 按类别", Style::Tag, Target::None).right(format!("{total} 项参考")));
+                    rows.push(Row::new("All States / By Category", Style::Tag, Target::None).right(format!("{total} references")));
                     (groups.iter().enumerate().skip(self.nav.offset).take(context_ui::LIST_ROWS).map(|(id, group)| {
-                        Row::new(group.name, Style::Item, Target::Category(id as u16)).right(format!("{} 项", group.actions.len()))
+                        Row::new(group.name, Style::Item, Target::Category(id as u16)).right(format!("{} entries", group.actions.len()))
                     }).collect(), groups.len())
                 }
                 Page::Category(id) => {
                     let group = categories().get(id as usize);
-                    rows.push(Row::new(group.map_or("分类未找到", |g| g.name), Style::Tag, Target::Back).right("返回分类"));
+                    rows.push(Row::new(group.map_or("Category not found", |g| g.name), Style::Tag, Target::Back).right("Back to Categories"));
                     let actions = group.map_or(&[][..], |g| g.actions.as_slice());
                     (actions.iter().skip(self.nav.offset).take(context_ui::LIST_ROWS).filter_map(|&hash| {
                         let item = hot::action_info(hash)?;
-                        Some(Row::new(shorten(&item.name, 18), Style::Item, Target::Detail(Entry::Catalog(hash))).right("详情"))
+                        Some(Row::new(shorten(&item.name, 18), Style::Item, Target::Detail(Entry::Catalog(hash))).right("Details"))
                     }).collect(), actions.len())
                 }
             };
             let items: Vec<Row> = items;
             if items.is_empty() {
-                rows.push(Row::new(if count > 0 { "本页没有当前项" } else if self.nav.page == Page::Live { "当前没有检测到互动" } else { "未载入动作表" }, Style::Quiet, Target::None));
+                rows.push(Row::new(if count > 0 { "No current actions on this page" } else if self.nav.page == Page::Live { "No interaction detected" } else { "Action catalog unavailable" }, Style::Quiet, Target::None));
             }
             rows.extend(items);
             while rows.len() < 9 { rows.push(Row::new("", Style::Quiet, Target::None)); }
             if count > context_ui::LIST_ROWS || self.nav.offset > 0 {
-                rows.push(Row::new(if self.nav.offset > 0 { "上一页" } else { "" }, Style::Item,
+                rows.push(Row::new(if self.nav.offset > 0 { "Previous Page" } else { "" }, Style::Item,
                     if self.nav.offset > 0 { Target::Prev } else { Target::None })
-                    .right(if self.nav.offset + context_ui::LIST_ROWS < count { "下一页" } else { "" }));
-            } else { rows.push(Row::new("选择一项查看键帽与改键", Style::Quiet, Target::None)); }
+                    .right(if self.nav.offset + context_ui::LIST_ROWS < count { "Next Page" } else { "" }));
+            } else { rows.push(Row::new("Select an action to view its key or remap it", Style::Quiet, Target::None)); }
         }
-        rows.push(Row::new("关闭面板", Style::Item, Target::Close).right("Esc / 鼠标侧键"));
+        rows.push(Row::new("Close Panel", Style::Item, Target::Close).right("Esc / Mouse Side Button"));
         let footer = if self.wheel_save == wheel_keys::SaveStatus::Failed {
-            format!("轮盘改键：{}", self.wheel_save_hint())
-        } else { "↑ ↓ 选择   ← → 切页   Enter 确认   Backspace 返回".to_owned() };
+            format!("Wheel binding: {}", self.wheel_save_hint())
+        } else { "↑ ↓ Select   ← → Change Page   Enter Confirm   Backspace Back".to_owned() };
         rows.push(Row::new(footer, Style::Footer, Target::None));
         let mut index = self.nav.row;
         if rows.get(index).is_none_or(|r| r.target == Target::None) {
@@ -484,7 +484,7 @@ impl ContextPanel {
                 workbench_art::paint(&rows, extent, scale, buffer.pitch as usize, rgba, view.nav.page == Page::Live)
             } else {
                 let text: Vec<_> = rows.iter().map(|r| format!("{}  {}  {}", r.text, r.right, r.caps.join(" / "))).collect();
-                colours(format).and_then(|c| menu_zh::paint_picker(&text, extent, PANEL_RIM * scale, scale, c, buffer.pitch as usize, false))
+                colours(format).and_then(|c| menu_text::paint_picker(&text, extent, PANEL_RIM * scale, scale, c, buffer.pitch as usize, false))
             };
             let Some(pixels) = pixels else { hot::set_layout(None); return };
             buffer.turn = (buffer.turn + 1) % UPLOADS;
@@ -500,7 +500,7 @@ impl ContextPanel {
         buffer.copy_to(list, back, origin, actual);
         let mut targets = [Target::None; PANEL_ROWS];
         for (i, row) in self.rows.iter().enumerate() { targets[i] = row.target; }
-        let pages = view.nav.detail.is_none() && self.rows.get(9).is_some_and(|r| r.right == "下一页");
+        let pages = view.nav.detail.is_none() && self.rows.get(9).is_some_and(|r| r.right == "Next Page");
         hot::set_layout(Some(PanelLayout { output: (width, height), origin, width: extent.0, scale, targets,
             split: Some((1, Target::Library)), page_next: pages.then_some(9) }));
     }
@@ -519,7 +519,7 @@ mod tests {
     fn current_driving_preserves_multiple_offers_and_detail_has_separate_edit() {
         let mut v = view();
         let rows = v.rows();
-        assert_eq!(rows[2].text, "驾驶");
+        assert_eq!(rows[2].text, "Driving");
         assert_eq!(rows[3].target, Target::Detail(Entry::Live(1)));
         assert_eq!(rows[4].target, Target::Detail(Entry::Live(4)));
         assert_eq!(rows[5].target, Target::Detail(Entry::Drive(0)));
@@ -561,12 +561,12 @@ mod tests {
         let mut v = view();
         for (status, pending, hint) in [
             (SaveStatus::Unchanged, false, ""),
-            (SaveStatus::Saving, true, "松开按键后应用 · 正在保存"),
-            (SaveStatus::Saved, true, "已保存，松开按键后应用"),
-            (SaveStatus::Failed, true, "未保存，松开按键后当次生效"),
-            (SaveStatus::Saving, false, "当次已生效，正在保存"),
-            (SaveStatus::Saved, false, "新键已生效并已保存"),
-            (SaveStatus::Failed, false, "当次已生效但未保存"),
+            (SaveStatus::Saving, true, "Release the key to apply it. Saving..."),
+            (SaveStatus::Saved, true, "Saved. Release the key to apply it."),
+            (SaveStatus::Failed, true, "Release the key to apply it for this session"),
+            (SaveStatus::Saving, false, "Applied for this session. Saving..."),
+            (SaveStatus::Saved, false, "New key applied and saved"),
+            (SaveStatus::Failed, false, "Applied for this session only"),
         ] {
             v.wheel_save = status;
             v.wheel_pending = pending;
@@ -584,20 +584,20 @@ mod tests {
         v.wheel_save = SaveStatus::Failed;
         v.nav.detail = Some(Entry::Catalog(wheel_keys::ACTIONS[0]));
         let rows = v.rows();
-        assert_eq!(rows[7].text, "当次已生效但未保存");
-        assert_eq!(rows.last().unwrap().text, "轮盘改键：当次已生效但未保存");
+        assert_eq!(rows[7].text, "Applied for this session only");
+        assert_eq!(rows.last().unwrap().text, "Wheel binding: applied for this session only");
         v.nav.detail = None;
         v.nav.page = Page::Categories;
         let rows = v.rows();
         assert!(rows.len() <= PANEL_ROWS);
-        assert_eq!(rows.last().unwrap().text, "轮盘改键：当次已生效但未保存");
+        assert_eq!(rows.last().unwrap().text, "Wheel binding: applied for this session only");
         v.wheel_pending = true;
-        assert_eq!(v.rows().last().unwrap().text, "轮盘改键：未保存，松开按键后当次生效");
+        assert_eq!(v.rows().last().unwrap().text, "Wheel binding: release the key to apply it for this session");
         v.wheel_pending = false;
         v.wheel_save = SaveStatus::Saved;
-        assert_eq!(v.rows().last().unwrap().text, "↑ ↓ 选择   ← → 切页   Enter 确认   Backspace 返回");
+        assert_eq!(v.rows().last().unwrap().text, "↑ ↓ Select   ← → Change Page   Enter Confirm   Backspace Back");
         v.nav.detail = Some(Entry::Catalog(wheel_keys::ACTIONS[0]));
-        assert_eq!(v.rows()[7].text, "新键已生效并已保存");
+        assert_eq!(v.rows()[7].text, "New key applied and saved");
     }
 
     #[test]
@@ -620,12 +620,12 @@ mod tests {
     fn menus_do_not_reuse_world_actions_and_workout_has_reference_rows() {
         let mut v = view();
         v.layer = Layer::Phone;
-        assert_eq!(v.rows()[2].text, "手机");
+        assert_eq!(v.rows()[2].text, "Phone");
         assert_eq!(v.rows()[3].caps, vec!["Space"]);
         assert!(!v.current_entries().iter().any(|r| matches!(r.target, Target::Detail(Entry::Drive(_) | Entry::Live(_)))));
         v.layer = Layer::Play;
         v.workout = 1;
-        assert_eq!(v.rows()[2].text, "小游戏 · 健身候选");
+        assert_eq!(v.rows()[2].text, "Minigames / Workout Candidates");
         assert_eq!(v.rows()[3].caps, vec!["J", "K"]);
     }
     #[test]
@@ -645,13 +645,13 @@ mod tests {
         v.offers = 0;
         v.workout = 3;
         let rows = v.rows();
-        assert_eq!(rows[2].text, "健身 / 器材");
+        assert_eq!(rows[2].text, "Workout / Equipment");
         let exit = rows.iter().find(|r| r.target == Target::Detail(Entry::Catalog(0xe9094ba0))).unwrap();
         assert!(exit.caps.is_empty());
-        assert_eq!(exit.text, "起身 / 退出（脚本映射）");
-        assert_eq!(exit.right, "配置参考");
+        assert_eq!(exit.text, "Stand Up / Exit (Script Mapping)");
+        assert_eq!(exit.right, "Configuration Reference");
         v.layer = Layer::Phone;
-        assert_eq!(v.rows()[2].text, "手机");
+        assert_eq!(v.rows()[2].text, "Phone");
     }
     #[test]
     fn every_view_fits_the_surface_and_the_themed_bitmap_is_not_blank() {

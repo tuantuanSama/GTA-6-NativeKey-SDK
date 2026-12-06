@@ -19,12 +19,12 @@ from native_action_archive import (
 
 STANDARD = joaat('STANDARD_LAYOUT')
 CONTROLS = dict(enumerate((
-    ('十字键上', 0x26), ('十字键右', 0x27), ('十字键下', 0x28), ('十字键左', 0x25),
+    ('D-pad Up', 0x26), ('D-pad Right', 0x27), ('D-pad Down', 0x28), ('D-pad Left', 0x25),
     ('Y', 0x46), ('B', 0x52), ('A', 0x20), ('X', 0x58),
     ('LB', 0x51), ('LT', 0x1001), ('LS', 0xa0), ('RB', 0x45),
     ('RT', 0x1000), ('RS', 0x1002), ('View', 0x4d), ('Menu', 0x1b),
-    ('左摇杆横轴', 0x2004), ('左摇杆纵轴', 0x2005),
-    ('右摇杆横轴', 0x100a), ('右摇杆纵轴', 0x100b),
+    ('Left Stick X', 0x2004), ('Left Stick Y', 0x2005),
+    ('Right Stick X', 0x100a), ('Right Stick Y', 0x100b),
 ), 0x3000))
 ACTION_KEYS = {
     joaat(f'INPUT_VEH_PLANE_YAW_{side}'): (f'INPUT_VEH_PLANE_YAW_{side}', code)
@@ -375,18 +375,18 @@ def main():
 
     counts = Counter(explicit for _, _, _, _, _, _, _, explicit in rows)
     header = [
-        '# 默认（1/3）原版手柄与键鼠改绑', '',
-        f'替换 {len(rows)} 条绑定，涉及 {len({row[1] for row in rows})} 个动作。'
-        f'按动作指定的 {counts[True]} 条，其余 {counts[False]} 条采用原手柄控件对应的暂定键鼠输入。',
-        ('沿用候选的动作、手势和上下文。此测试包中，实验与左手布局随共用动作改绑。'
-         if args.shared_preview else '沿用候选的动作、手势和上下文。实验与左手布局已逐条对照。'), '',
-        '| 原记录偏移 | 动作哈希 | 动作 | 枚举 | 原手柄 | 新键鼠 | 依据 |',
+        '# Default (1/3): Stock Controller to Keyboard and Mouse', '',
+        f'Replaced {len(rows)} bindings across {len({row[1] for row in rows})} actions. '
+        f'{counts[True]} use action-specific assignments. The remaining {counts[False]} use provisional keyboard or mouse inputs based on the stock controller control.',
+        ('The candidate actions, gestures, and contexts are retained. In this test package, shared actions also carry the changes into the Experimental and Left-Handed layouts.'
+         if args.shared_preview else 'The candidate actions, gestures, and contexts are retained. The Experimental and Left-Handed layouts were checked entry by entry.'), '',
+        '| Original offset | Action hash | Action | Enum | Stock controller | New keyboard or mouse input | Basis |',
         '| --- | --- | --- | --- | --- | --- | --- |',
     ]
     report_rows = []
     for off, action, name, ids, gesture, old, new, explicit in sorted(rows):
-        basis = '目标表偏航键位' if explicit and 'YAW' in name else '临时键 G，沿用取消 R 擒抱的决定' if explicit else '按手柄来源暂定'
-        label = '、'.join(map(str, ids)) or '—'
+        basis = 'Yaw binding from the target table' if explicit and 'YAW' in name else 'Provisional G binding following the removal of R for grapple' if explicit else 'Provisional mapping from the stock controller input'
+        label = ', '.join(map(str, ids)) or '—'
         header.append(f'| {off:#06x} | 0x{action:08x} | {name} | {label} | {describe(old)} | {describe(new)} | {basis} |')
         report_rows.append({
             'previous_offset': hex(off), 'action': name, 'action_hash': f'0x{action:08x}', 'enum_ids': ids,

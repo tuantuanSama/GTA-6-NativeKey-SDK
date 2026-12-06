@@ -1,0 +1,469 @@
+{
+  "0x8eae0b66": {
+    "description": "Move the aiming reticle left or right in Bang for Your Buck.",
+    "scenes": ["Bang for Your Buck arcade game"],
+    "line": 78109,
+    "evidence": "The read value is normalized into the horizontal component of the reticle's 2D movement. The Cursor update adds it to the reticle's X coordinate and clamps it to the bounds."
+  },
+  "0xd0d80fbd": {
+    "description": "Move the aiming reticle up or down in Bang for Your Buck.",
+    "scenes": ["Bang for Your Buck arcade game"],
+    "line": 78109,
+    "evidence": "The read value is normalized into the vertical component of the reticle's 2D movement. The Cursor update adds it to the reticle's Y coordinate and clamps it to the bounds."
+  },
+  "0x096672b2": {
+    "description": "Switch to the previous available weapon in Bang for Your Buck.",
+    "scenes": ["Bang for Your Buck arcade game"],
+    "line": 51155,
+    "evidence": "The press branch decrements the weapon index and wraps past the first entry. It shares the weapon-change routine with the next-weapon increment branch in the same function."
+  },
+  "0x4f754720": {
+    "description": "Move the cue ball forward or backward, or fine-tune the vertical cue strike position.",
+    "scenes": ["Pool"],
+    "callsite": "0x124d53",
+    "line": 180576,
+    "evidence": "During cue ball placement, the input contributes to planar movement of the ball entity. During fine adjustment, it feeds the vertical component of func_6941 and changes the cue's vertical offset relative to the ball. Stock data.rpf@0x2ec7010 labels 0x24d5b51c and 0x69ff167d translate as Move Cue Ball and Adjust Cue."
+  },
+  "0xb2f45b72": {
+    "description": "Move the cue ball left or right, or fine-tune the horizontal cue strike position.",
+    "scenes": ["Pool"],
+    "callsite": "0x124d41",
+    "line": 180576,
+    "evidence": "During cue ball placement, the input contributes to planar movement of the ball entity. During fine adjustment, it feeds the horizontal component of func_6941 and changes the cue's horizontal offset relative to the ball. Stock data.rpf@0x2ec7010 labels 0x24d5b51c and 0x69ff167d translate as Move Cue Ball and Adjust Cue."
+  },
+  "0xeafad9ba": {
+    "description": "Orbit the camera left or right around the cue ball during placement.",
+    "scenes": ["Pool cue ball placement"],
+    "line": 92232,
+    "evidence": "The axis is bound to the placement-phase direction callback (0xa78dbb0a). It updates the orbit azimuth, which the script passes with the pitch to the camera update centered on the cue ball. Stock data.rpf@0x2ec7010 contains the matching label."
+  },
+  "0xa5904329": {
+    "description": "Horizontal axis for rotating the stick to turn the valve in Ecogroup Fracking.",
+    "scenes": ["Ecogroup Fracking valve interaction"],
+    "script": "story000_script.rpf-119d000-875b0c1c",
+    "line": 829,
+    "evidence": "The script combines both axes to compute the stick angle and advance the turn_valve animation. Other call sites read this axis. Its full set of uses remains unresolved."
+  },
+  "0x5b52aeaf": {
+    "description": "Vertical axis for rotating the stick to turn the valve in Ecogroup Fracking.",
+    "scenes": ["Ecogroup Fracking valve interaction"],
+    "script": "story000_script.rpf-119d000-875b0c1c",
+    "line": 830,
+    "evidence": "The script combines both axes to compute the stick angle and advance the turn_valve animation. Other call sites read this axis. Its full set of uses remains unresolved."
+  },
+  "0x39ce21f8": {
+    "description": "Horizontal axis for rotating the right stick to apply lotion to the other character.",
+    "scenes": ["Beach influencer interaction", "Bank heist setup"],
+    "script": "story000_script.rpf-63a000-b7c8899d",
+    "line": 10259,
+    "evidence": "The two stick axes form an angle, and rotation advances the lotion animation. The bank mission hands the lotion prop and Jason and Sasha to the animation in the same scene. The beach influencer script uses the same axis pair to advance the animation."
+  },
+  "0x4b91c57f": {
+    "description": "Vertical axis for rotating the right stick to apply lotion to the other character.",
+    "scenes": ["Beach influencer interaction", "Bank heist setup"],
+    "script": "story000_script.rpf-63a000-b7c8899d",
+    "line": 10260,
+    "evidence": "The two stick axes form an angle, and rotation advances the lotion animation. The bank mission hands the lotion prop and Jason and Sasha to the animation in the same scene. The beach influencer script uses the same axis pair to advance the animation."
+  },
+  "0xed3bb0ff": {
+    "description": "Stop viewing phone messages and continue the airport heist mission while tailing the bodybuilder.",
+    "scenes": ["Airport heist bodybuilder tail"],
+    "line": 14816,
+    "evidence": "The same animation opens textmessenger on the phone object. This input ends the animation, removes the viewing interaction, and advances the mission to the next state."
+  },
+  "0xe5840c9c": {
+    "description": "Cycle the active trunk interaction when multiple options are available.",
+    "scenes": ["Vehicle trunk"],
+    "line": 1293921,
+    "evidence": "In the same resource, 0x6316bf passes the action to a one-argument handler (local EXE RVA 0x4bcb110) and registers func_11973. The callback increments the current index modulo the option count and refreshes the trunk options. The trunk interaction object references the boot_lock bone."
+  },
+  "0xb0141808": {
+    "description": "After choosing to let the partner drive during the free-roam introduction, confirm the choice and proceed to vehicle entry.",
+    "scenes": ["Partner free-roam introduction"],
+    "script": "story000_script.rpf-17f0000-55a517a1",
+    "callsite": "0x20f5a",
+    "line": 18228,
+    "input_handler": "0x4bcb110",
+    "evidence": "The one-argument interface retrieves the input object. State 3 reads it and calls func_717 to enter state 4. Stock Simplified Chinese labels 0xfd513b01 and 0xc210c479 in data.rpf@0x3087010 translate as Let Lucia Drive and Enter Your Vehicle."
+  },
+  "0x72e56985": {
+    "description": "Flip the food on the grill during the barbecue.",
+    "scenes": ["Partner gathering barbecue"],
+    "option": "0x2a7f5f8a",
+    "script": "story000_script.rpf-1812000-9c50dc0b",
+    "line": 19036,
+    "evidence": "The interaction registers func_393, which sets the grill animation's s_condition to flip. The Simplified Chinese label 0xe6bc1781 in data.rpf@0x3088010 translates as Flip."
+  },
+  "0x208e9128": {
+    "description": "Choose the plunger in the repair interaction during the neighbor's rent mission.",
+    "scenes": ["Neighbor's rent mission"],
+    "option": "0x1c310abd",
+    "script": "story000_script.rpf-1baa000-ef133843",
+    "line": 3221,
+    "evidence": "The keysbossneighborrent mission assigns the option label 0xd1e915b9. The Simplified Chinese label in data.rpf@0x2f02800 translates as Use Plunger."
+  },
+  "0x16746b2c": {
+    "description": "Choose the wrench in the repair interaction during the neighbor's rent mission.",
+    "scenes": ["Neighbor's rent mission"],
+    "option": "0xa4d4b39c",
+    "script": "story000_script.rpf-1baa000-ef133843",
+    "line": 3255,
+    "evidence": "The keysbossneighborrent mission assigns the option label 0x709ab823. The Simplified Chinese label in data.rpf@0x2f02800 translates as Use Wrench."
+  },
+  "0x47496305": {
+    "description": "Choose the interaction to get Dr. Bill out during the motel painkiller mission.",
+    "scenes": ["Motel painkiller retrieval"],
+    "option": "0xbfd17844",
+    "script": "story000_script.rpf-1efe000-061d97bf",
+    "line": 1576,
+    "evidence": "The motelgetpainkillers mission assigns the option label 0x62c16fee. The Simplified Chinese label in data.rpf@0x3100010 translates as Get Dr. Bill Out. Other missions also have option records for this input."
+  },
+  "0x654e0f5e": {
+    "description": "Move the left stick vertically to advance the shaving animation during airport heist training.",
+    "scenes": ["Airport heist training: shaving"],
+    "option": "0xb42d7661",
+    "script": "story000_script.rpf-1e8000-4265252a",
+    "line": 369,
+    "evidence": "func_30 reads the option's input value and updates animation progress. This segment reads script slot 0x1e. func_338 puts the ig9_shave_henchmanb shaving animation in the same slot."
+  },
+  "0x83a3cd53": {
+    "description": "View the scoreboard while playing pool.",
+    "scenes": ["Pool"],
+    "option": "0xf35475e2",
+    "script": "story000_script.rpf-23d000-9175cc8f",
+    "line": 243155,
+    "evidence": "The pool script sets option label 0xc40fb14e and registers a scoreboard callback. The Simplified Chinese label in data.rpf@0x2ec7010 translates as Scoreboard. Racing and other scenes also subscribe to this input."
+  },
+  "0xcc3e622d": {
+    "description": "Choose Retry in a drone race to end the current flight and restart.",
+    "scenes": ["Drone racing"],
+    "option": "0x42b6b5c7",
+    "script": "story000_script.rpf-10cb000-6c21e990",
+    "line": 5266,
+    "evidence": "The drone race script sets option label 0x04f128b0, which translates as Retry in the Simplified Chinese data.rpf@0x2f2c000. func_172 calls func_167 to stop both flight inputs, remove the interaction option, and release the current input context."
+  },
+  "0x59e9dc49": {
+    "description": "Exit the scripted camera and return to gameplay view at the street racing meet.",
+    "scenes": ["Street racing meet"],
+    "script": "story000_script.rpf-2c9e000-6e3604db",
+    "callsite": "0x9403",
+    "line": 4436,
+    "evidence": "The streetracermeet mission reads this input while the scripted camera is active. It shares the exit branch with movement and look controls, calls the camera transition interface at local EXE RVA 0x3cd9430 with camera shutdown arguments, and sets the exit flag."
+  },
+  "0x4dadd5c3": {
+    "description": "Wait until the specified time in missions with a wait option, such as the following morning or afternoon.",
+    "scenes": ["Dinner date introduction", "Seaplane mission introduction"],
+    "option": "0xd9a70b0e",
+    "script": "story000_script.rpf-1be3000-a474f6bf",
+    "line": 3229,
+    "evidence": "The dinner date introduction sets the option to Wait Until Morning (data.rpf@0x2f04010, label 0x1c38e932). The seaplane introduction story000_script.rpf@0x1b0e000 reuses it with Wait Until Afternoon (data.rpf@0x30f5010, label 0xbd5eb43a). These labels are translations. This input also has other interaction options."
+  },
+  "0xb81a7688": {
+    "description": "Have a drink in the friend's booth during Club Scuffle.",
+    "scenes": ["Club Scuffle booth interaction"],
+    "option": "0x35b6aeb9",
+    "script": "story000_script.rpf-bb6000-91a35a0d",
+    "line": 24911,
+    "evidence": "The Club Scuffle script puts the option in slot 6 at line 24911, sets label 0x2be13e0f (Drink, translated from Simplified Chinese data.rpf@0x2f2c000), and binds func_797 to the slot at line 37657. The callback enters the drinking branch of func_788 at line 31648 and uses the drink prop."
+  },
+  "0x085e9ac1": {
+    "description": "Choose Accept at the activity confirmation prompt to continue.",
+    "scenes": ["Activity confirmation prompt"],
+    "option": "0x44535b4d",
+    "script": "story000_script.rpf-13c0000-a660eb63",
+    "line": 229580,
+    "evidence": "func_13971 resolves option type 2 to 0x44535b4d. Option creation sets the same type, label 0x491d2435, and func_6182 starting at line 467279. The callback commits state 3. The Simplified Chinese label in data.rpf@0x2f2c000 translates as Accept."
+  },
+  "0xc294bf44": {
+    "description": "Use the alternate input to exit the camera viewfinder while it is open.",
+    "scenes": ["Camera viewfinder"],
+    "script": "story000_script.rpf-13c0000-a660eb63",
+    "callsite": "0x1ba5fc",
+    "line": 18201,
+    "input_handler": "0x4bcb110",
+    "evidence": "The same script reads the input object at line 330609 and registers func_1139 at line 330673. The callback checks the viewfinder state, sends a camera exit event to the UI, and calls the viewfinder shutdown path. The Simplified Chinese label 0x426366d3 for camera option type 2 in data.rpf@0x2f2c000 translates as Exit Camera Viewfinder. Other contexts remain unresolved."
+  },
+  "0x7d7cf35a": {
+    "description": "Lean out from a seat in a vehicle that supports the interaction.",
+    "scenes": ["Vehicle occupant interaction"],
+    "option": "0x499308ed",
+    "native_instruction": "0x3700ddb",
+    "text_labels": ["0x49995387"],
+    "evidence": "The option constructor writes the display label at EXE RVA 0x3700df2. The stock English label is Lean Out, matching the meaning of the Simplified Chinese label. This action also has option 0x2b134a7a. Its activation conditions remain unresolved."
+  },
+  "0x231477f0": {
+    "description": "Use the left stick's vertical axis to operate special vehicle equipment, such as raising or lowering a rope or moving a boom, upper arm, or bucket.",
+    "scenes": ["Special vehicle equipment controls"],
+    "option": "0xbb03a4c0",
+    "native_instruction": "0xcb0557",
+    "text_labels": ["0x83544bd4", "0x7bb14569", "0x0f3dddc7", "0xc6e1f79e"],
+    "evidence": "EXE RVAs 0xcb0561 through 0xcb05d3 select text for the same option by equipment state. The labels translate as Raise/Lower Rope, Move Boom, Move Upper Arm, and Move Bucket. RVA 0x4307077 reads the slot for action enum 306."
+  },
+  "0xda3b1676": {
+    "description": "Hold RB to operate special vehicle equipment, closing a bucket or grabber or controlling a rope depending on the equipment.",
+    "scenes": ["Special vehicle equipment controls"],
+    "option": "0x585400f7",
+    "native_instruction": "0xcb04cb",
+    "text_labels": ["0x706eb380", "0xb2f70081", "0xbff4272a"],
+    "evidence": "EXE RVA 0xcb04e2 selects a label by equipment type from the three-entry table at RVA 0x61fa348. The stock Simplified Chinese labels translate as Close Bucket, Close Grabber, and Control Rope. The same input is read at RVAs 0x24fbc7a and 0x24fbd1f."
+  },
+  "0xeadf6a33": {
+    "description": "Hold X to switch the left stick's vertical axis to upper-arm movement on a vehicle with that equipment.",
+    "scenes": ["Special vehicle equipment controls"],
+    "option": "0xa1150efe",
+    "native_instruction": "0x36a13cb",
+    "text_labels": ["0x0f3dddc7"],
+    "evidence": "RVA 0x24fbbed reads the source for enum 304. A positive input writes 0 to the equipment object's +0xb4 field and routes the vertical axis to the corresponding component. The adjacent virtual function 0xcafac0 in the object's table at RVA 0x61f7cc0 passes the object to 0xcb0470. When +0xb4 is 0, that function assigns label 0x0f3dddc7 to the vertical axis option, translated as Move Upper Arm."
+  },
+  "0x18d32fbe": {
+    "description": "Press X to undock a moored boat.",
+    "scenes": ["Boat undocking"],
+    "option": "0x2dfc3022",
+    "native_instruction": "0x4301601",
+    "text_labels": ["0x79657e76"],
+    "evidence": "The stock EXE calls 0x3702370 to construct the option using table 0x64d8190. The table entry at RVA 0x64d83c8 points to 0x37024d0, which sets label 0x79657e76 at 0x37024e1. The label translates as Undock."
+  },
+  "0x16c4fd80": {
+    "description": "Use RT to undock a moored boat.",
+    "scenes": ["Boat undocking"],
+    "option": "0x86965857",
+    "native_instruction": "0x4301749",
+    "text_labels": ["0x79657e76"],
+    "evidence": "The option constructor 0x3702530 uses table 0x64d8190, where 0x37024d0 assigns the Simplified Chinese label 0x79657e76, translated as Undock."
+  },
+  "0x377fa74f": {
+    "description": "Use LT to undock a moored boat.",
+    "scenes": ["Boat undocking"],
+    "option": "0x13839d6f",
+    "native_instruction": "0x4301876",
+    "text_labels": ["0x79657e76"],
+    "evidence": "The option constructor 0x3702560 uses table 0x64d8190, where 0x37024d0 assigns the Simplified Chinese label 0x79657e76, translated as Undock."
+  },
+  "0x84b63514": {
+    "description": "Use RB to shoot the basketball.",
+    "scenes": ["Basketball shot"],
+    "option": "0x3092c1fd",
+    "native_instruction": "0x36fc726",
+    "resource_text_offset": "0x122d8",
+    "text_labels": ["0x551ae649"],
+    "evidence": "The interaction record at unpacked offset 0x122d8 in stock data.rpf@0x1ac46000 pairs this option with 0x551ae649. The stock Simplified Chinese label translates as Shoot. Other interaction configurations also contain records for this input."
+  },
+  "0xefd855c7": {
+    "description": "Adjust power with the left stick's vertical axis when a minigame shows the Power option.",
+    "scenes": ["Minigame power control"],
+    "option": "0xe1e8495e",
+    "native_instruction": "0x36fc813",
+    "resource_text_offset": "0x11da4",
+    "text_labels": ["0x9a3465b9"],
+    "evidence": "The interaction record at unpacked offset 0x11da4 in stock data.rpf@0x1ac46000 pairs this option with 0x9a3465b9. The stock Simplified Chinese label translates as Power. This axis can serve other functions in other subscriptions."
+  },
+  "0x53391c87": {
+    "description": "Adjust Power / Spin with the left stick's horizontal axis when the option is shown in a minigame.",
+    "scenes": ["Minigame power and spin control"],
+    "option": "0x72dbf9bf",
+    "resource_text_offset": "0x11c3c",
+    "text_labels": ["0x1adb4b98"],
+    "evidence": "The interaction record in stock data.rpf@0x1ac46000 pairs this option with 0x1adb4b98. The English label is Power / Spin, and the Simplified Chinese label has the same meaning. EXE RVA 0x43321da reads this action. Uses in other subscriptions remain unverified."
+  },
+  "0x841ef93b": {
+    "description": "Choose Room Service when the interaction appears at a hotel.",
+    "scenes": ["Hotel room service"],
+    "option": "0x70d680aa",
+    "native_instruction": "0x144f516",
+    "resource_text_archive_offset": "0x1a812000",
+    "resource_text_offset": "0x543640",
+    "text_labels": ["0x82c032fc"],
+    "evidence": "The interaction record in stock data.rpf@0x1a812000 pairs option 0x70d680aa with label 0x82c032fc. The stock Simplified Chinese label translates as Room Service. The same action is used by other interaction options."
+  },
+  "0x5e38baeb": {
+    "description": "Press X to dock after bringing the boat within docking range.",
+    "scenes": ["Boat docking"],
+    "option": "0x705a67cf",
+    "native_instruction": "0x37012eb",
+    "text_labels": ["0xb0c4d12b"],
+    "evidence": "The option constructor 0x37012e0 installs the dedicated table 0x64d7c70. Its entry at RVA 0x64d7ea8 points to 0x3702020, which writes Simplified Chinese label 0xb0c4d12b at 0x3702031, translated as Dock. The boat script reads the same enum during dock interactions."
+  },
+  "0xea083a83": {
+    "description": "On the expanded map, select a collectible location with a More Info prompt and press Y to open its collectible progress entry.",
+    "scenes": ["Expanded map collectible locations"],
+    "option": "0xb24b1444",
+    "script": "story000_script.rpf-13c0000-a660eb63",
+    "line": 376313,
+    "text_labels": ["0xf9f9fe74"],
+    "evidence": "Stock script lines 376313–376314 bind the option to func_10319@0xddcd7. The handler uses T_118B::v11@0x224b8f to pass the current marker to progress / collectibles_piplocations, covering landmarks, sculptures, curiosities, and street art. T_118B::v10@0x129bb7 returns the label translated as More Info and excludes underwater discoveries."
+  },
+  "0x6340fada": {
+    "description": "Press B to cancel the current selection when using quick navigation on the expanded map.",
+    "scenes": ["Expanded map quick navigation"],
+    "option": "0x9c583059",
+    "native_instruction": "0x41812a",
+    "evidence": "0x417f30 registers option 0x9c583059 in the map state for Expand_Enter. Callback 0x36bd690 in dedicated table 0x649fe90 checks whether the options translated as Remove Destination or Set Destination are available, then updates navigation at 0x36bd830. The normal path at 0x36bd869 passes -1 to the current selection field. Other subscriptions remain unverified."
+  },
+  "0x088cf0eb": {
+    "description": "Press LB to select the previous available marker in expanded-map quick navigation.",
+    "scenes": ["Expanded map quick navigation"],
+    "option": "0x5bd3469e",
+    "native_instruction": "0x352d15b",
+    "evidence": "0x41814a registers the option in the expanded map state. 0x352d15b queries it and chooses a candidate by direction. The left branch decrements the index at 0x352d591, then retrieves the marker and coordinates. Existing prompt logs show this action alongside RB action 0x7358e790. Behavior on the same key in other subscriptions remains unverified."
+  },
+  "0x7358e790": {
+    "description": "Press RB to select the next available marker in expanded-map quick navigation.",
+    "scenes": ["Expanded map quick navigation"],
+    "engine_rvas": ["0x36bd8d0", "0x352d56c"],
+    "paired_action": "0x088cf0eb",
+    "evidence": "Line 1443 of the existing prompt log shows both actions in one prompt. 0x36bd8d0 compares the event to 0xb8ccc339, the hash of right. The right branch at 0x352d56c reads the marker at the current index plus one. Behavior on the same key in other subscriptions remains unverified."
+  },
+  "0xf3b879f1": {
+    "description": "When golf allows the control state to change, press D-pad Up to lock normal movement and press it again to restore movement.",
+    "scenes": ["Golf"],
+    "engine_rvas": ["0x2c55a66", "0x2c55ac8", "0x2c55e3f", "0x2c55da9"],
+    "evidence": "0x2c55a66 reads controller enum 641, 0x2c55ab2 checks the press edge, and 0x2c55ac8 toggles the target state based on whether the current mode is 3. Mode 3 calls 0x4326640 to disable INPUT_MOVE_LR and INPUT_MOVE_UD. Leaving the mode calls the same routine to re-enable them."
+  },
+  "0x52be9169": {
+    "description": "When club changes are available in golf, press D-pad Right to cycle forward through putter, wedge, iron, and driver.",
+    "scenes": ["Golf club selection"],
+    "engine_rvas": ["0x2c5592b", "0x2c55956", "0x2c56570", "0x2c51f72"],
+    "evidence": "In stock data.rpf@0x1aad9000, 0x22a954ab at decompressed offset 0x96a0 references the input alias at 0x493c0, with Right action 0x52be9169 as Pos. 0x2c5592b increments the index, and 0x2c56570 reads it and applies the selected club. The mapping at 0x16620 in data.rpf@0x1ac46000 points through 0x1abb0 and 0x1abc0 to club tables at 0x16980–0x169e0 and 0x16a00–0x16a60. Both list WeaponSpec in the order putter_default, wedge_default, iron_default, driver_default."
+  },
+  "0x7851fb31": {
+    "description": "When club changes are available in golf, press D-pad Left to cycle backward to the previous club.",
+    "scenes": ["Golf club selection"],
+    "engine_rvas": ["0x2c55936", "0x2c55956", "0x2c56570", "0x2c51f72"],
+    "evidence": "In stock data.rpf@0x1aad9000, 0x22a954ab at decompressed offset 0x96a0 references the input alias at 0x493c0, with Left action 0x7851fb31 as Neg. The branch at 0x2c55936 decrements the index and wraps past the first club. 0x2c56570 reads the new index and applies the club. The tables at 0x16980–0x169e0 and 0x16a00–0x16a60 in data.rpf@0x1ac46000 list putter, wedge, iron, and driver in that order."
+  },
+  "0x8ca2e22a": {
+    "description": "Move the right stick left or right to align the ring indicator and advance single-stick lockpicking, hotwiring, or key duplication.",
+    "scenes": ["Single-stick lockpicking", "Vehicle hotwiring", "Vehicle key duplication"],
+    "engine_rvas": ["0x36f13ca", "0x36f2454", "0x36f2581", "0x36f25c2", "0x36f25cf"],
+    "text_labels": ["0x1cea3606", "0x70cfaa70", "0x5b3a34a6"],
+    "evidence": "The single-stick branch calls 0x36f1210 at 0x36f2454 to read the horizontal axis for stock action enum 840. At 0x36f2581 and 0x36f2593 both axes feed one 2D input, then magnitude and direction are computed. Three tutorials in stock data.rpf@0x2f2c000 share INPUTGROUP_LOCKPICK_SINGLE_STICK_ALL and cover lockpicking, hotwiring, and key duplication respectively."
+  },
+  "0xbba2a415": {
+    "description": "Move the right stick up or down to align the ring indicator and advance single-stick lockpicking, hotwiring, or key duplication.",
+    "scenes": ["Single-stick lockpicking", "Vehicle hotwiring", "Vehicle key duplication"],
+    "engine_rvas": ["0x36f13ca", "0x36f23de", "0x36f2593", "0x36f25c2", "0x36f25cf"],
+    "text_labels": ["0x1cea3606", "0x70cfaa70", "0x5b3a34a6"],
+    "evidence": "The single-stick branch calls 0x36f1230 at 0x36f23de to read the vertical axis for stock action enum 841. Both axes determine the indicator's direction and magnitude. Three tutorials in stock data.rpf@0x2f2c000 share INPUTGROUP_LOCKPICK_SINGLE_STICK_ALL and cover lockpicking, hotwiring, and key duplication respectively."
+  },
+  "0xb727b129": {
+    "description": "Tap D-pad Left on foot to cycle to the next available station, or resume the last station if the radio is off.",
+    "scenes": ["On-foot radio"],
+    "option": "0xe6c15332",
+    "native_instruction": "0x36a79bb",
+    "evidence": "The default binding in stock data.rpf@0x94b000 uses gesture 0x672f4642. Callback 0x36a7a10 checks whether the radio is on. It calls 0x2433a50 for the next available station while playing. With the radio off, the callback reads the saved station and submits a request to turn it on. In stock data.rpf@0x957000, 0xc91d76e7 is a child context of OnFoot. Pool-related contexts also subscribe to this input."
+  },
+  "0xe4fba92e": {
+    "description": "Double-tap D-pad Left on foot to toggle the radio. Turning it back on resumes the last selected station.",
+    "scenes": ["On-foot radio"],
+    "option": "0x07c46049",
+    "native_instruction": "0x36a7c4b",
+    "evidence": "At decompressed offset 0x3560 in stock data.rpf@0x94b000, gesture 0xb5a8e5e0 is linked to a three-step sequence of release, press again, and release again. Callback 0x36a7c70 switches between request values 1 and 2 based on current playback state. 0x24323af–0x24323c5 handles turning the radio on and off. Stock pool-related contexts also subscribe to this input."
+  },
+  "0x1708c8b9": {
+    "description": "While pushing a vehicle on foot, press X at the Let Go prompt to release it and end the push.",
+    "scenes": ["Pushing a vehicle on foot"],
+    "option": "0x3ede38fc",
+    "native_instruction": "0x34fc9c1",
+    "display_offset": "0x3e4f8",
+    "text_labels": ["0x64702f51"],
+    "evidence": "The display record supplies the label translated as Let Go. 0x34fc9ae–0x34fc9df conditionally registers the options translated as Shove and Let Go during vehicle interaction. The stock callback 0x36a8340 sets the let-go flag for the current push task at 0x36a836e."
+  },
+  "0x3da2ec10": {
+    "description": "Press D-pad Down at the Revive prompt to recover the current character from the downed state.",
+    "scenes": ["Downed character self-revive"],
+    "option": "0xe5f6bccb",
+    "native_instruction": "0x36b4c0b",
+    "display_offset": "0x44950",
+    "text_labels": ["0x45f0b28e"],
+    "evidence": "The display record supplies the label translated as Revive. 0x36b4cc0 passes the current character to recovery routine 0x191d9b0, also called by the stock REVIVE_INJURED_PED implementation at 0x4be3ec0. Both local hashes match INPUT_DOWNED_SELF_REVIVE."
+  },
+  "0x37e37fb3": {
+    "description": "Press D-pad Right at the Die prompt to forgo self-revival and begin the death sequence for the current character.",
+    "scenes": ["Downed character option"],
+    "option": "0x5ce7a15b",
+    "native_instruction": "0x36b4b0b",
+    "display_offset": "0x3fb50",
+    "text_labels": ["0x54f6f28f"],
+    "evidence": "The display record supplies the label translated as Die. Callback 0x36b4bf0 jumps to 0x3ba9eb0 and sets the state used by the current character's death sequence. Both local hashes match INPUT_DOWNED_SELF_SUICIDE."
+  },
+  "0xf45318fb": {
+    "description": "Press the right stick to view information about the current target when Show Info appears in a shop menu or world interaction.",
+    "scenes": ["Shop or world interaction information prompt"],
+    "option": "0x529d9c9f",
+    "display_offset": "0x3f398",
+    "text_labels": ["0xa865a0a0"],
+    "evidence": "The stock option's +0x60 field points to the label translated as Show Info. Subscriptions at unpacked offsets 0xd4a0 and 0xd550 in stock data.rpf@0x957000 include this action along with changing currency and a special shop option. The general interaction subscription at 0x8380 also contains it. The panel layout and viewable targets in each scene remain unresolved."
+  },
+  "0x1fea780a": {
+    "description": "Press Y to open the targeted vehicle door at the Open Door prompt.",
+    "scenes": ["Vehicle door interaction"],
+    "option": "0x8fee75e5",
+    "native_instruction": "0x3d60e9f",
+    "display_offset": "0x41418",
+    "text_labels": ["0xd390c554"],
+    "evidence": "The option's +0x60 field points to stock display record 0x41418, whose Simplified Chinese label translates as Open Door. RVA 0x3d60a20 registers the option. 0x3d610b0 and 0x3d61230 call 0x1aba480 through the vehicle door query. Stock SET_VEHICLE_DOOR_OPEN uses the same routine via 0x4a9dad0 and 0x4a9db30. The current interaction determines the target door."
+  },
+  "0xe288acc5": {
+    "description": "Hold the left stick to cycle to the next setting when the vehicle has both a primary quick ability and a sustained secondary quick ability.",
+    "scenes": ["Vehicle secondary quick ability"],
+    "engine_rvas": ["0x7ccaa1", "0x7ccabb", "0x7ccb45", "0x3819b90"],
+    "evidence": "Gesture 0xc3d155ca in default binding 0x2544 requires pressing and holding LS, with a duration field of 300. 0x7cca10 retrieves secondaryQuickAbility and 0x7ccaa1 reads activation. Stock enum 0x9c8106fa names the sustained type Sustain. With a primary ability assigned, 0x7ccabb uses enum 202 and 0x7ccb45 reads the input. 0x3819b90 increments the state index and wraps by the number of settings."
+  },
+  "0x419eb3f7": {
+    "description": "Hold the left stick to activate a secondary vehicle quick ability configured as Trigger.",
+    "scenes": ["Vehicle secondary quick ability"],
+    "engine_rvas": ["0x7ccaa1", "0x7ccb1b", "0x7ccb45", "0x7ccb16"],
+    "evidence": "Gesture 0x8585e370 in default binding 0x2550 requires pressing and holding LS, with a duration field of 300. 0x7cca10 retrieves secondaryQuickAbility. If activation is 0 (Trigger), 0x7ccb1b selects action enum 203 and 0x7ccb16 passes the result to the stock quick ability dispatcher."
+  },
+  "0x41e80497": {
+    "description": "Press D-pad Right to decouple the trailing cars when driving a train with cars attached.",
+    "scenes": ["Train driving"],
+    "engine_rvas": ["0x3d11f83", "0x3d12009", "0x38329e8", "0x3832a02"],
+    "evidence": "The local action hash and PSO hash both match INPUT_VEH_TRAIN_DECOUPLE. 0x3d11f83 reads enum 215. On an input state change, 0x3d12009 enters 0x38329b0, which clears both links between the adjacent cars via 0x1a012f0 and 0x1a01300."
+  },
+  "0x20a15217": {
+    "description": "Press A while descending a ladder to slide down quickly.",
+    "scenes": ["Ladder slide"],
+    "engine_rvas": ["0x3a470b9", "0x3a47105", "0x3a4713f", "0x3a42803"],
+    "evidence": "Both stock action hashes match INPUT_LADDER_SLIDE. The ladder state check matches the Ladder hash 0x1a53e8e4. 0x3a470b9–0x3a47105 first checks downward movement, then 0x3a4713f reads enum 833. When the conditions hold, the branch containing 0x3a42803 moves the ladder task to state 6."
+  },
+  "0x73ae2036": {
+    "description": "Press D-pad Left in flight to reselect the aim target for an aircraft weapon that supports lock-on. It switches when another eligible target exists.",
+    "scenes": ["Aircraft weapon lock-on"],
+    "option": "0x3580482b",
+    "native_instruction": "0x5d722fb",
+    "evidence": "The option's execution callback 0x369fad0 writes a one-shot request. 0x35281fd reads it, 0x3528456 queries candidates, 0x3528598 excludes the current target, 0x35285cd commits the new target, and 0x3528475 clears the request. The native vehicle weapon query shares 0x4f3f430 with this path. The native target query reads the handle updated by the commit path. No evidence of filtering by horizontal screen direction was found."
+  },
+  "0x7eb1193a": {
+    "description": "Use RB while driving to perform the current weapon prompt. The operation draws, aims, or throws depending on the weapon and its state.",
+    "scenes": ["Weapon use while driving"],
+    "option": "0x659dc4ce",
+    "native_instruction": "0x5d7232b",
+    "text_labels": ["0x5d2b943b", "0x15012c2d", "0xf88a46bc", "0xdf67bf46", "0x450c57fd", "0x2d606885"],
+    "evidence": "Option 0x659dc4ce has dedicated table 0x64e6550. Entry 0x64e6a00 points to prompt callback 0x369ff80, which chooses labels translated as Draw, Draw Weapon, Throw Weapon, Aim Weapon, Aim, or Throw according to the current equipment and weapon state. Entry 0x64e6748 points to operation callback 0x369ff20, which calls 0x36a04f0 via 0x36a04c0 to commit the current operation. Default binding 0x276c subscribes to driving group 0x7437783c."
+  },
+  "0x9046260a": {
+    "description": "Press D-pad Left while driving a supported vehicle to operate Lane Assist. The settings are Off, Simple, and Dynamic.",
+    "scenes": ["Lane Assist while driving"],
+    "option": "0x4c602257",
+    "native_instruction": "0x5811bfb",
+    "text_labels": ["0x21d7c893", "0x7d221982", "0xb305fd09"],
+    "evidence": "Entry 0x64e08a0 in option 0x4c602257's dedicated table 0x64e03f0 points to prompt callback 0x36a2c00. The callback reads bits 10 and 8 at +0x27f4 in the driving component and returns the current setting from stock Simplified Chinese labels translated as Lane Assist: Off, Lane Assist: Simple, and Lane Assist: Dynamic."
+  },
+  "0xcfd5fc77": {
+    "description": "Press B while preparing a throw to switch between Underarm and Overarm.",
+    "scenes": ["Throwable aiming"],
+    "option": "0xed2fca03",
+    "native_instruction": "0x36a3bfb",
+    "text_labels": ["0x4db0ee52", "0x86a7bd36"],
+    "evidence": "The stock option constructor 0x36a3bf0 installs table 0x64d2a30. The callback 0x36a3c20 at 0x64d2c28 toggles bit 3 at +0xcb0 in the throwing component. The callback 0x36a3c50 at 0x64d2ee0 reads the same bit and returns 0x4db0ee52 or 0x86a7bd36. The original English labels are Underarm and Overarm. The stock Simplified Chinese labels literally read Throw Up and Throw Down, respectively. Throw path 0x40fbb1f consumes the same bit to select different parameters."
+  },
+  "0x16639d00": {
+    "description": "Press the right stick to clear the current destination when the navigation interaction shows Remove Destination.",
+    "scenes": ["Navigation destination"],
+    "option": "0xbaf16a37",
+    "native_instruction": "0x36c04cb",
+    "text_labels": ["0xba9e5139"],
+    "evidence": "The option constructor 0x36c04c0 installs the stock table 0x649f3b0. Table entry 71 points to 0x36bf670, which writes label 0xba9e5139 at RVA 0x36bf69f for the current option. The label translates as Remove Destination. Two other option records use this same action."
+  }
+}

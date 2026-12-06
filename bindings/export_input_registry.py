@@ -34,14 +34,29 @@ def action_enum(title):
     raise ValueError("Action table is outside the file-backed PE sections")
 
 
+def read_analysis_input(work, filename, legacy_name):
+    path = work / filename
+    if not path.exists():
+        # Previously generated local reports used localized filenames.
+        path = work / legacy_name
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def export(title, archive, work):
     actions = action_enum(title)
     enum_ids = defaultdict(list)
     for index, hash_value in enumerate(actions):
         enum_ids[hash_value].append(index)
-    symbols = json.loads((work / "原生上下文与动作符号.json").read_text(encoding="utf-8"))
-    coverage = json.loads((work / "逐状态原生来源核对.json").read_text(encoding="utf-8"))
-    labeled = json.loads((work / "状态引用动作.json").read_text(encoding="utf-8"))
+    symbols = read_analysis_input(
+        work, "native_context_and_action_symbols.json",
+        "\u539f\u751f\u4e0a\u4e0b\u6587\u4e0e\u52a8\u4f5c\u7b26\u53f7.json",
+    )
+    coverage = read_analysis_input(
+        work, "native_sources_by_state.json", "\u9010\u72b6\u6001\u539f\u751f\u6765\u6e90\u6838\u5bf9.json",
+    )
+    labeled = read_analysis_input(
+        work, "state_action_references.json", "\u72b6\u6001\u5f15\u7528\u52a8\u4f5c.json",
+    )
     names = defaultdict(set)
     known_names = set(symbols["actions"])
     for row in coverage["rows"]:

@@ -1,0 +1,11 @@
+[package]
+name = "native-key-sdk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "GPL-3.0-only"
+description = "Host-independent context picker and hotkey editing SDK"
+
+[lib]
+name = "native_key_sdk"
+crate-type = ["rlib", "cdylib"]

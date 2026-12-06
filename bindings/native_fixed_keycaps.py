@@ -107,7 +107,8 @@ def armed_melee_locale(raw, strings, duplicate_index=0):
     ids, refs, text_block, text_at, text_size = record_locations(raw, strings)
     original = strings[ids[joaat(LABEL_PREFIX + 'MELEE')][1]]
     description = original.removeprefix(b'~INPUT_37~ ')
-    for prefix in ('Left Mouse ', 'LMB ', '鼠标左键 '):
+    # Accept the legacy localized prefix in existing prompt indexes.
+    for prefix in ('Left Mouse ', 'LMB ', '\u9f20\u6807\u5de6\u952e '):
         description = description.removeprefix(prefix.encode('utf-8'))
     if not description or description == original:
         raise ValueError('Unknown localized melee label')

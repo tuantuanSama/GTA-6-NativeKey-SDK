@@ -1,7 +1,13 @@
-"""Join the reviewed action catalog with physical sources from the candidate profile."""
+"""Join a local reviewed TSV with physical sources from the candidate profile.
+
+The input columns are action hash, display name, and category. Supply English
+names for the local rows. Known legacy categories are mapped to the exact Rust
+workbench names. The output adds a fourth column for the displayed keycaps.
+"""
 from pathlib import Path
 import sys
 from native_action_archive import ActionTable, action_hash, spans, u32
+from workbench_categories import ON_FOOT, PASSENGER, ROAD, english_category
 
 KEYS = {**dict(zip(range(0x30,0x3a), '0123456789')), **dict(zip(range(0x41,0x5b),'ABCDEFGHIJKLMNOPQRSTUVWXYZ')), **{
     8:'Backspace',9:'Tab',13:'Enter',27:'Esc',32:'Space',0x2e:'Delete',
@@ -15,13 +21,13 @@ KEYS = {**dict(zip(range(0x30,0x3a), '0123456789')), **dict(zip(range(0x41,0x5b)
 }}
 # The original controller labels are from the local input-source audit. These are never shown as PC keys.
 PAD = dict(enumerate(('Up','Right','Down','Left','Y','B','A','X','LB','LT','LS','RB','RT','RS','View','Menu','LX','LY','RX','RY'),0x3000))
-ROAD = {
-    'INPUT_VEH_CAR_ACCELERATE':'加速', 'INPUT_VEH_CAR_BRAKE':'刹车 / 倒车', 'INPUT_VEH_HANDBRAKE':'手刹',
-    'INPUT_VEH_HORN':'鸣笛', 'INPUT_VEH_MOVE_LR':'向左 / 向右转向', 'INPUT_VEH_HEADLIGHT':'车灯',
-    'INPUT_VEH_INDICATOR_LEFT':'左转向灯', 'INPUT_VEH_INDICATOR_RIGHT':'右转向灯', 'INPUT_VEH_OPEN_VEHICLE_MENU':'载具菜单',
+ROAD_ACTIONS = {
+    'INPUT_VEH_CAR_ACCELERATE':'Accelerate', 'INPUT_VEH_CAR_BRAKE':'Brake / Reverse', 'INPUT_VEH_HANDBRAKE':'Handbrake',
+    'INPUT_VEH_HORN':'Horn', 'INPUT_VEH_MOVE_LR':'Steer Left / Right', 'INPUT_VEH_HEADLIGHT':'Headlights',
+    'INPUT_VEH_INDICATOR_LEFT':'Left Turn Signal', 'INPUT_VEH_INDICATOR_RIGHT':'Right Turn Signal', 'INPUT_VEH_OPEN_VEHICLE_MENU':'Vehicle Menu',
 }
-NATIVE = {'INPUT_CONTEXT':('通用互动','物品与环境互动'), 'INPUT_AMBIENT_INSPECT':('检查','物品与环境互动'),
-          'INPUT_ENTER':('上车','载具 · 通用、乘员与操作入口'), 'INPUT_VEH_EXIT':('下车','载具 · 通用、乘员与操作入口')}
+NATIVE = {'INPUT_CONTEXT':('General Interaction',ON_FOOT), 'INPUT_AMBIENT_INSPECT':('Inspect',ON_FOOT),
+          'INPUT_ENTER':('Enter Vehicle',PASSENGER), 'INPUT_VEH_EXIT':('Exit Vehicle',PASSENGER)}
 base, archive, out = map(Path,sys.argv[1:])
 table=ActionTable(b''.join(raw for _,_,raw in spans(archive)))
 physical, logical = table.dictionary(2), table.dictionary(6)
@@ -39,10 +45,11 @@ for at, layouts in table.selected_actions().items():
         gamepad.setdefault(action,{})[cap]=None
 reviewed={}
 for line in base.read_text(encoding='utf-8-sig').splitlines():
-    hash_s, title, category = line.split('\t'); reviewed[int(hash_s,16)]=(title,category)
+    hash_s, title, category = line.split('\t')
+    reviewed[int(hash_s, 16)] = (title, english_category(category))
 assert len(reviewed)==426
 rows=dict(reviewed)
-for token,(title,category) in {**NATIVE,**{n:(title,'载具 · 陆路') for n,title in ROAD.items()}}.items():
+for token,(title,category) in {**NATIVE,**{name: (title, ROAD) for name, title in ROAD_ACTIONS.items()}}.items():
     h=action_hash(token)
     assert h in keyboard, (token, f'{h:08x}')
     rows[h]=(title,category)

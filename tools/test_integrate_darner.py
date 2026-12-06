@@ -75,6 +75,17 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(extra.read_text(), "local edits\n")
         self.assertEqual(self.target.read_text(), "old\n")
 
+    def test_known_previous_module_is_backed_up_and_refreshed(self):
+        extra = self.workspace / "crates/extra.rs"
+        extra.write_text("// previous module\n", encoding="utf-8")
+        self.manifest["overlays"][0]["previous_sha256"] = digest(extra.read_text(encoding="utf-8"))
+        self.save_manifest()
+        integrate(self.workspace, self.addon, write=True)
+        self.assertEqual(extra.read_text(encoding="utf-8"), "// synthetic module\n")
+        saved, = (self.workspace / ".native-kbm-backups").rglob("extra.rs")
+        self.assertEqual(saved.read_text(encoding="utf-8"), "// previous module\n")
+        self.assertEqual(integrate(self.workspace, self.addon, write=True), [])
+
     def test_traversal_destination_is_rejected(self):
         self.manifest["overlays"][0]["target"] = "../outside.rs"
         self.save_manifest()

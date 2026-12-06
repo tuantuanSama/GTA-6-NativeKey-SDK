@@ -811,7 +811,7 @@ unsafe extern "C" fn trace_context_prompt(regs: *mut Regs) {
         }
         ACTIVE_WORLD_LABEL.with(|next| next.set(label));
         if action == 0 && enum_id == WORLD_PROMPT_USE && kind == 2 && points == 1
-            && label.is_some_and(|label| matches!(label.text(), "关闭" | "Close"))
+            && label.is_some_and(|label| matches!(label.text(), "Close" | "\u{5173}\u{95ed}"))
         {
             victory_core::context_hotkey::observe(WORLD_PROMPT_CLOSE_ACTION);
         }
@@ -916,10 +916,10 @@ mod tests {
     #[test]
     fn world_labels_are_not_limited_to_doors() {
         let mut cell = [0u8; 16];
-        let text = "其他互动".as_bytes();
+        let text = "Other interaction \u{00e9}".as_bytes();
         cell[..text.len()].copy_from_slice(text);
         cell[15] = 0x80;
-        assert_eq!(read_world_label(&cell).unwrap().text(), "其他互动");
+        assert_eq!(read_world_label(&cell).unwrap().text(), "Other interaction \u{00e9}");
         let mut backing = [0u8; 80];
         backing[..6].copy_from_slice(b"Sample");
         cell = [0; 16];

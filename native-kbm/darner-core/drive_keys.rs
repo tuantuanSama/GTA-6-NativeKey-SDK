@@ -4,7 +4,7 @@ use crate::context_ui::{self, Seat};
 
 pub const SOURCES: [u32; 4] = [0x2017, 0x2018, 0x2019, 0x201a];
 pub const DEFAULTS: [u8; 4] = [b'W', b'S', b' ', 0xa2];
-pub const NAMES: [&str; 4] = ["加速", "刹车 / 倒车", "手刹", "鸣笛"];
+pub const NAMES: [&str; 4] = ["Accelerate", "Brake / Reverse", "Handbrake", "Horn"];
 const ALTERNATES: &[u8] = b"EGJKLNU";
 
 pub fn action_slot(hash: u32) -> Option<u8> {

@@ -7,7 +7,8 @@
     {
       "source": "native-kbm/darner-core/context_hotkey.rs",
       "target": "crates/darner-core/src/context_hotkey.rs",
-      "sha256": "2df314355ec63f78dd2ec05705ab85b752a2770f7ddb9aa4d4dc3b7519ece5b7"
+      "sha256": "8cb7821ef9785e57fd09ab84598d0158eef162e22829343c2b3438d92a192a30",
+      "previous_sha256": "2df314355ec63f78dd2ec05705ab85b752a2770f7ddb9aa4d4dc3b7519ece5b7"
     },
     {
       "source": "native-kbm/darner-core/context_ui.rs",
@@ -17,7 +18,8 @@
     {
       "source": "native-kbm/darner-core/drive_keys.rs",
       "target": "crates/darner-core/src/drive_keys.rs",
-      "sha256": "4bc34a743edd923bb75fa150ee443bace42551d9a033a28e691672acfd971295"
+      "sha256": "4a331f680cf33abfa66e88694a1648d13688266a4d8f3d418ac5034eb47b6021",
+      "previous_sha256": "4bc34a743edd923bb75fa150ee443bace42551d9a033a28e691672acfd971295"
     },
     {
       "source": "native-kbm/darner-core/native_keys.rs",
@@ -72,7 +74,8 @@
     {
       "source": "native-kbm/darner-gpu/host/context_panel.rs",
       "target": "crates/darner-gpu/src/host/context_panel.rs",
-      "sha256": "93bd26bff3eaf18148a4fcc8245aa0f6cb1f5e6cfeec67f9e34c5b7de995767b"
+      "sha256": "fa86b9b2eafd2ec5fca48b8e5a38e7d85341824cdbae685ea7f902ebbd5a8c70",
+      "previous_sha256": "93bd26bff3eaf18148a4fcc8245aa0f6cb1f5e6cfeec67f9e34c5b7de995767b"
     },
     {
       "source": "native-kbm/darner-gpu/host/kbm_buffers.rs",
@@ -82,12 +85,14 @@
     {
       "source": "native-kbm/darner-gpu/host/workbench_art.rs",
       "target": "crates/darner-gpu/src/host/workbench_art.rs",
-      "sha256": "2f72b8b2bb5852429ea0e96731062a3bc2c5d8e63e36d0e1e9bf5d028138c284"
+      "sha256": "c0595df8b4670d8bc20e7de4bfe927df9b162257ae329e0831f4c5d5da4ffec9",
+      "previous_sha256": "2f72b8b2bb5852429ea0e96731062a3bc2c5d8e63e36d0e1e9bf5d028138c284"
     },
     {
       "source": "native-kbm/darner-gpu/host/workbench_text.rs",
       "target": "crates/darner-gpu/src/host/workbench_text.rs",
-      "sha256": "e3466f6c74cdc5e62a2ecbe7922ac351d2119bf143985a71483aee2060180774"
+      "sha256": "ef820f3a4fca182b0116995802607b9442065a2fdf67ff64941d6d0f3952560a",
+      "previous_sha256": "e3466f6c74cdc5e62a2ecbe7922ac351d2119bf143985a71483aee2060180774"
     },
     {
       "source": "native-kbm/darner-app/native_kbm.rs",
@@ -107,7 +112,8 @@
     {
       "source": "native-kbm/darner-game/prompts/native.rs",
       "target": "crates/darner-game/src/prompts/native.rs",
-      "sha256": "0492a0ae759810c18fe43a896465fc4171daf9676b363541f1fc1bdc6f6a5a4b"
+      "sha256": "d4e1c05b4734d8b1ab93183042ac225e14025218d6df07e530c4f8365684074a",
+      "previous_sha256": "0492a0ae759810c18fe43a896465fc4171daf9676b363541f1fc1bdc6f6a5a4b"
     }
   ],
   "patches": [
