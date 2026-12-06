@@ -13,7 +13,7 @@ NativeKey SDK is a Rust library for context-sensitive key remapping in GTA 6 pro
 
 ## Rust project compatibility
 
-Any GTA 6 project written in Rust can integrate the NativeKey SDK core through Cargo on a target with the Rust standard library. The core requires Rust 1.85 or newer, uses the standard library as its sole dependency, and works independently of the launcher or runtime.
+Rust-based GTA 6 projects can use the NativeKey SDK core through Cargo. In-game features require a host-specific adapter and local resources for the target game build. The core requires Rust 1.85 or newer and depends only on the Rust standard library.
 
 | Component | Requirements |
 | --- | --- |
