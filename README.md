@@ -2,9 +2,15 @@
 
 NativeKey SDK provides a Rust state machine for context-sensitive keyboard and mouse controls. A host reports available actions, opens the keybinding workbench, selects an action, and applies the captured key. The repository also contains Windows x64 game integration sources and Python tools for preparing local keybinding resources.
 
+## Rust project compatibility
+
+Any GTA 6 project written in Rust can integrate the NativeKey SDK core through Cargo. The core requires Rust 1.85 or newer and the Rust standard library, has no third-party dependencies, and works independently of the launcher or runtime.
+
+For in-game keyboard and mouse support, connect the SDK to your project's input, game actions, and workbench rendering. Use local resources that match the target game build. See the [host integration guide](docs/host-integration.md).
+
 ## Use from Rust
 
-The library requires Rust 1.85 or newer and has no third-party dependencies. Add the following entry to your project's `Cargo.toml`.
+Add the following entry to your project's `Cargo.toml`.
 
 ```toml
 [dependencies]
